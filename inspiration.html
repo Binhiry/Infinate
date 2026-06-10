@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搭配灵感 · 无限饰穿搭商场</title>
+  <link rel="stylesheet" href="complete-styles.css" />
+  <style>
+    .page-hero { background: radial-gradient(ellipse 70% 80% at 50% 40%, rgba(120,60,180,0.25) 0%, transparent 60%), linear-gradient(160deg, #0a0015 0%, #150820 50%, #0a0010 100%); }
+
+    /* Inspiration Gallery */
+    .inspiration-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      padding: 0 80px 80px;
+    }
+
+    .inspiration-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      cursor: none;
+      transition: transform 0.3s;
+    }
+
+    .inspiration-card:hover {
+      transform: translateY(-8px);
+    }
+
+    .inspiration-image {
+      width: 100%;
+      aspect-ratio: 4/5;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+    }
+
+    .inspiration-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,6,8,0.8) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .inspiration-card:hover .inspiration-overlay {
+      opacity: 1;
+    }
+
+    .inspiration-content {
+      padding: 24px;
+      background: var(--deep);
+    }
+
+    .inspiration-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: var(--bone);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .inspiration-desc {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.8;
+      letter-spacing: 0.1em;
+      color: var(--silver);
+      margin-bottom: 16px;
+    }
+
+    .inspiration-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inspiration-tag {
+      padding: 4px 12px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+    }
+
+    /* Style backgrounds for inspiration cards */
+    .ins-1 { background: linear-gradient(145deg, #1a0a0a, #2a1515); }
+    .ins-2 { background: linear-gradient(145deg, #0a0a1a, #151525); }
+    .ins-3 { background: linear-gradient(145deg, #1a0a15, #2a1520); }
+    .ins-4 { background: linear-gradient(145deg, #0a1510, #152025); }
+    .ins-5 { background: linear-gradient(145deg, #150a20, #251530); }
+    .ins-6 { background: linear-gradient(145deg, #1a0010, #2a0015); }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <header id="hdr">
+    <a href="index.html" class="logo"><span class="logo-cn">无限饰穿搭商场</span><span class="logo-en">INFINITÉ</span></a>
+    <nav>
+      <a href="categories.html">风格系列</a>
+      <a href="brand-story.html">品牌故事</a>
+    </nav>
+    <div class="header-icons">
+      <a href="user_center.html" class="header-avatar-link" id="header-user-avatar" title="我的账户"><span class="user-avatar-header">👤</span></a>
+    </div>
+  </header>
+
+  <div class="page-hero">
+    <div class="page-hero-content reveal">
+      <p class="page-eyebrow">Style Inspiration · 搭配灵感</p>
+      <h1 class="page-title">搭配灵感</h1>
+      <p class="page-desc">
+        探索无限饰穿搭商场的搭配灵感，<br/>
+        每一套搭配都是独特的美学表达。
+      </p>
+    </div>
+  </div>
+
+  <div style="height:56px;"></div>
+
+  <div class="inspiration-grid reveal">
+    <div class="inspiration-card reveal" data-categories="连衣裙,鞋" onclick="window.location.href='new-arrivals.html?category=连衣裙,鞋'">
+  <div class="inspiration-image ins-1">🌙</div>
+  <div class="inspiration-overlay"></div>
+  <div class="inspiration-content">
+    <h3 class="inspiration-title">哥特暗黑</h3>
+    <p class="inspiration-desc">黑色蕾丝与金属链条的完美结合，展现神秘而优雅的暗黑美学。</p>
+    <div class="inspiration-tags">
+      <span class="inspiration-tag">哥特</span>
+      <span class="inspiration-tag">暗黑</span>
+    </div>
+    <div class="mix-grid">
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/gothic1.jpg" alt="哥特裙" /></div>
+        <div class="product-info"><p class="product-brand">Dark Thorns</p><h3 class="product-name">哥特蕾丝连衣裙</h3><p class="product-category">连衣裙</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/shoes1.jpg" alt="厚底鞋" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">暗黑厚底鞋</h3><p class="product-category">鞋</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div class="inspiration-card reveal" data-categories="连衣裙,鞋,配饰" onclick="window.location.href='new-arrivals.html?category=连衣裙,鞋,配饰'">
+  <div class="inspiration-image ins-2">🎀</div>
+  <div class="inspiration-overlay"></div>
+  <div class="inspiration-content">
+    <h3 class="inspiration-title">甜系Lolita</h3>
+    <p class="inspiration-desc">粉色蕾丝与蝴蝶结的甜美组合，打造梦幻般的洛丽塔风格。</p>
+    <div class="inspiration-tags">
+      <span class="inspiration-tag">洛丽塔</span>
+      <span class="inspiration-tag">甜系</span>
+    </div>
+    <div class="mix-grid">
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/lolita1.jpg" alt="Lolita裙" /></div>
+        <div class="product-info"><p class="product-brand">Velvet Crown</p><h3 class="product-name">泡泡袖Lolita裙</h3><p class="product-category">连衣裙</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/shoes2.jpg" alt="Lolita鞋" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">甜系Lolita鞋</h3><p class="product-category">鞋</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/ribbon1.jpg" alt="蝴蝶结配饰" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">蝴蝶结发饰</h3><p class="product-category">配饰</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div class="inspiration-card reveal" data-categories="外套,裤装,鞋" onclick="window.location.href='new-arrivals.html?category=外套,裤装,鞋'">
+  <div class="inspiration-image ins-3">⛓️</div>
+  <div class="inspiration-overlay"></div>
+  <div class="inspiration-content">
+    <h3 class="inspiration-title">朋克锋芒</h3>
+    <p class="inspiration-desc">皮革与金属的碰撞，展现叛逆而自由的朋克精神。</p>
+    <div class="inspiration-tags">
+      <span class="inspiration-tag">朋克</span>
+      <span class="inspiration-tag">街头</span>
+    </div>
+    <div class="mix-grid">
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/punk1.jpg" alt="朋克外套" /></div>
+        <div class="product-info"><p class="product-brand">Iron Veil</p><h3 class="product-name">朋克链条外套</h3><p class="product-category">外套</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/pants1.jpg" alt="朋克裤" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">朋克风裤装</h3><p class="product-category">裤装</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/shoes3.jpg" alt="朋克鞋" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">朋克厚底鞋</h3><p class="product-category">鞋</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div class="inspiration-card reveal" data-categories="上衣,裤装,鞋,配饰" onclick="window.location.href='new-arrivals.html?category=上衣,裤装,鞋,配饰'">
+  <div class="inspiration-image ins-4">🌸</div>
+  <div class="inspiration-overlay"></div>
+  <div class="inspiration-content">
+    <h3 class="inspiration-title">原宿混搭</h3>
+    <p class="inspiration-desc">多层次搭配与大胆色彩，展现原宿街头的独特魅力。</p>
+    <div class="inspiration-tags">
+      <span class="inspiration-tag">原宿</span>
+      <span class="inspiration-tag">混搭</span>
+    </div>
+    <div class="mix-grid">
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/harajuku1.jpg" alt="原宿上衣" /></div>
+        <div class="product-info"><p class="product-brand">Harajuku Mix</p><h3 class="product-name">撞色上衣</h3><p class="product-category">上衣</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/pants2.jpg" alt="原宿裤装" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">宽松裤装</h3><p class="product-category">裤装</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/shoes4.jpg" alt="原宿鞋" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">彩色运动鞋</h3><p class="product-category">鞋</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/accessory1.jpg" alt="配饰" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">潮流配饰</h3><p class="product-category">配饰</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div class="inspiration-card reveal" data-categories="外套,裤装,鞋,配饰" onclick="window.location.href='new-arrivals.html?category=外套,裤装,鞋,配饰'">
+  <div class="inspiration-image ins-5">🤖</div>
+  <div class="inspiration-overlay"></div>
+  <div class="inspiration-content">
+    <h3 class="inspiration-title">赛博朋克</h3>
+    <p class="inspiration-desc">未来感与科技感的融合，打造赛博朋克的独特美学。</p>
+    <div class="inspiration-tags">
+      <span class="inspiration-tag">赛博</span>
+      <span class="inspiration-tag">未来</span>
+    </div>
+    <div class="mix-grid">
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/cyber1.jpg" alt="赛博外套" /></div>
+        <div class="product-info"><p class="product-brand">Cyber Future</p><h3 class="product-name">荧光赛博外套</h3><p class="product-category">外套</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/pants3.jpg" alt="赛博裤装" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">反光裤装</h3><p class="product-category">裤装</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/shoes5.jpg" alt="赛博鞋" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">机能运动鞋</h3><p class="product-category">鞋</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/accessory2.jpg" alt="科技配饰" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">科技感项链</h3><p class="product-category">配饰</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div class="inspiration-card reveal" data-categories="上衣,裤装,鞋,配饰" onclick="window.location.href='new-arrivals.html?category=上衣,裤装,鞋,配饰'">
+  <div class="inspiration-image ins-6">🎭</div>
+  <div class="inspiration-overlay"></div>
+  <div class="inspiration-content">
+    <h3 class="inspiration-title">视觉系</h3>
+    <p class="inspiration-desc">华丽妆容与夸张造型，展现视觉系的独特魅力。</p>
+    <div class="inspiration-tags">
+      <span class="inspiration-tag">视觉系</span>
+      <span class="inspiration-tag">舞台</span>
+    </div>
+    <div class="mix-grid">
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/visual1.jpg" alt="视觉上衣" /></div>
+        <div class="product-info"><p class="product-brand">Visual Storm</p><h3 class="product-name">拼接上衣</h3><p class="product-category">上衣</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/pants4.jpg" alt="视觉裤装" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">视觉系裤装</h3><p class="product-category">裤装</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/shoes6.jpg" alt="视觉鞋" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">厚底舞台鞋</h3><p class="product-category">鞋</p></div>
+      </div>
+      <div class="product-card-small">
+        <div class="product-image"><img src="/pic/accessory3.jpg" alt="舞台配饰" /></div>
+        <div class="product-info"><p class="product-brand">INFINITÉ</p><h3 class="product-name">舞台耳饰</h3><p class="product-category">配饰</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+  </div>
+
+  <footer>
+    <div class="footer-top">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-cn">无限饰穿搭商场</span><span class="logo-en">INFINITÉ</span></a>
+        <p class="footer-desc">无限饰穿搭商场，专注于暗黑与特别美学服饰。我们相信，时尚是灵魂最真实的语言。</p>
+      </div>
+      <div>
+        <div class="footer-col-title">风格系列</div>
+        <ul class="footer-links">
+          <li><a href="categories.html?style=哥特暗黑">哥特暗黑</a></li>
+          <li><a href="categories.html?style=洛丽塔">洛丽塔</a></li>
+          <li><a href="categories.html?style=朋克锋芒">朋克锋芒</a></li>
+          <li><a href="categories.html?style=原宿风格">原宿风格</a></li>
+          <li><a href="categories.html?style=赛博朋克">赛博朋克</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">购物指南</div>
+        <ul class="footer-links">
+          <li><a href="size-guide.html">尺码参考</a></li>
+          <li><a href="shipping-info.html">配送说明</a></li>
+          <li><a href="return-policy.html">退换货政策</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">关于我们</div>
+        <ul class="footer-links">
+          <li><a href="brand-story.html">品牌故事</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 无限饰穿搭商场 INFINITÉ · 保留所有权利</span>
+      <div class="footer-payments"><span>微信支付</span><span>·</span><span>支付宝</span><span>·</span><span>银联</span></div>
+    </div>
+  </footer>
+
+  <script>
+    const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+    (function animate(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animate);})();
+    document.querySelectorAll('a,button,.inspiration-card').forEach(el=>{el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';});el.addEventListener('mouseleave',()=>{cursor.style.width='12px';cursor.style.height='12px';});});
+    document.querySelectorAll('.reveal').forEach(el=>new IntersectionObserver(([e])=>{if(e.isIntersecting){el.classList.add('visible');}},{threshold:.06}).observe(el));
+    window.addEventListener('scroll',()=>{document.getElementById('hdr').classList.toggle('scrolled',window.scrollY>60);});
+
+    // User profile functionality
+    function showUserProfile() {
+      alert('个人中心功能开发中...');
+    }
+
+    // Search functionality
+    function showSearch() {
+      alert('搜索功能开发中...');
+    }
+
+    // Cart functionality
+    function showCart() {
+      alert('购物车功能开发中...');
+    }
+
+    // Wishlist functionality
+    function showWishlist() {
+      alert('收藏功能开发中...');
+    }
+  </script>
+  <script src="frontend-functions.js"></script>
+</body>
+</html>

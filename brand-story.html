@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>品牌故事 · 无限饰穿搭商场</title>
+  <link rel="stylesheet" href="complete-styles.css" />
+  <style>
+    body { cursor: none; }
+
+    .hero-full {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; text-align: center;
+      background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(80,0,100,0.3) 0%, transparent 65%),
+                  radial-gradient(ellipse 50% 80% at 20% 80%, rgba(139,26,26,0.2) 0%, transparent 60%),
+                  linear-gradient(160deg, #08000f 0%, #120018 50%, #0a0010 100%);
+    }
+    .hero-full-content { position: relative; z-index: 2; padding: 120px 40px 80px; max-width: 800px; }
+
+    .brand-year { font-family: 'Cormorant Garamond', serif; font-size: 120px; font-weight: 300; color: rgba(201,168,76,0.08); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); letter-spacing: -0.05em; pointer-events: none; white-space: nowrap; }
+
+    .big-quote {
+      font-family: 'Cormorant Garamond', serif; font-style: italic;
+      font-size: clamp(28px, 4vw, 52px); font-weight: 300;
+      line-height: 1.4; letter-spacing: 0.05em; color: var(--bone);
+      margin-bottom: 32px;
+    }
+    .big-quote em { color: var(--gold); font-style: normal; }
+
+    .quote-attr { font-family: 'Noto Serif SC', serif; font-size: 13px; letter-spacing: 0.4em; color: var(--silver); opacity: 0.6; }
+
+    /* Scroll indicator */
+    .scroll-hint { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scroll-pulse 2s ease-in-out infinite; }
+    .scroll-text { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 11px; letter-spacing: 0.4em; color: var(--gold); opacity: 0.6; }
+    @keyframes scroll-pulse { 0%,100%{opacity:.4;} 50%{opacity:1;} }
+
+    /* Story sections */
+    .story-section { padding: 120px 0; }
+    .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .story-visual { background: linear-gradient(145deg, #1a0020, #2a0035, #0f000f); display: flex; align-items: center; justify-content: center; font-size: 120px; min-height: 560px; position: relative; overflow: hidden; }
+    .story-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,6,8,0) 60%, rgba(10,6,8,0.8) 100%); }
+    .story-text { padding: 80px 80px 80px 60px; display: flex; flex-direction: column; justify-content: center; }
+    .story-num { font-family: 'Cinzel Decorative', cursive; font-size: 80px; font-weight: 900; color: rgba(201,168,76,0.08); line-height: 1; margin-bottom: -20px; }
+    .story-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 13px; letter-spacing: 0.5em; color: var(--gold); margin-bottom: 20px; }
+    .story-heading { font-family: 'Noto Serif SC', serif; font-size: clamp(22px, 2.5vw, 32px); font-weight: 300; letter-spacing: 0.15em; color: var(--bone); line-height: 1.5; margin-bottom: 24px; }
+    .story-body { font-family: 'Noto Serif SC', serif; font-size: 14px; font-weight: 300; line-height: 2; letter-spacing: 0.12em; color: var(--silver); opacity: 0.8; }
+
+    /* Reversed */
+    .story-grid.reverse .story-text { padding: 80px 60px 80px 80px; order: -1; }
+    .story-grid.reverse .story-visual::after { background: linear-gradient(to left, rgba(10,6,8,0) 60%, rgba(10,6,8,0.8) 100%); }
+
+    /* Values */
+    .values-section { padding: 120px 80px; text-align: center; background: rgba(0,0,0,0.3); }
+    .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 64px; }
+    .value-card { padding: 48px 36px; border: 1px solid rgba(201,168,76,0.12); position: relative; overflow: hidden; transition: border-color 0.4s; }
+    .value-card:hover { border-color: rgba(201,168,76,0.4); }
+    .value-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(201,168,76,0.04) 0%, transparent 70%); opacity: 0; transition: opacity 0.4s; }
+    .value-card:hover::before { opacity: 1; }
+    .value-icon { font-size: 40px; margin-bottom: 20px; }
+    .value-title { font-family: 'Noto Serif SC', serif; font-size: 17px; letter-spacing: 0.25em; color: var(--bone); margin-bottom: 16px; }
+    .value-desc { font-family: 'Noto Serif SC', serif; font-size: 13px; font-weight: 300; line-height: 2; letter-spacing: 0.12em; color: var(--silver); opacity: 0.7; }
+
+    /* Timeline */
+    .timeline-section { padding: 120px 80px; }
+    .timeline { position: relative; margin-top: 64px; }
+    .timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.3), transparent); }
+    .timeline-item { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 0; align-items: center; margin-bottom: 64px; }
+    .timeline-left { text-align: right; padding-right: 48px; }
+    .timeline-right { padding-left: 48px; }
+    .timeline-dot { width: 16px; height: 16px; border: 2px solid var(--gold); background: var(--deep); border-radius: 50%; margin: 0 auto; position: relative; z-index: 2; }
+    .tl-year { font-family: 'Cinzel Decorative', cursive; font-size: 22px; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+    .tl-event { font-family: 'Noto Serif SC', serif; font-size: 14px; font-weight: 300; line-height: 1.8; letter-spacing: 0.12em; color: var(--silver); }
+    .tl-title { font-family: 'Noto Serif SC', serif; font-size: 16px; font-weight: 400; color: var(--bone); margin-bottom: 8px; letter-spacing: 0.15em; }
+
+    /* Team */
+    .team-section { padding: 120px 80px; }
+    .team-grid { display: grid; grid-template-columns: repeat(2, minmax(240px, 320px)); gap: 40px; margin-top: 64px; justify-content: center; }
+    .team-card { text-align: center; }
+    .team-avatar { width: 120px; height: 120px; margin: 0 auto 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; border: 2px solid rgba(201,168,76,0.2); transition: border-color 0.3s; }
+    .team-card:hover .team-avatar { border-color: var(--gold); }
+    .t1 { background: linear-gradient(135deg, #1a0020, #2a0035); }
+    .t2 { background: linear-gradient(135deg, #1a0008, #2a000f); }
+    .t3 { background: linear-gradient(135deg, #001020, #001830); }
+    .t4 { background: linear-gradient(135deg, #0a0015, #150025); }
+    .team-name { font-family: 'Noto Serif SC', serif; font-size: 15px; letter-spacing: 0.2em; color: var(--bone); margin-bottom: 6px; }
+    .team-role { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 13px; letter-spacing: 0.25em; color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-cn">无限饰穿搭商场</span>
+      <span class="logo-en">INFINITÉ</span>
+    </div>
+    <nav>
+      <a href="categories.html">风格系列</a>
+      <a href="brand-story.html">品牌故事</a>
+    </nav>
+    <div class="header-icons">
+      <a href="user_center.html" class="header-avatar-link" id="header-user-avatar" title="我的账户"><span class="user-avatar-header">👤</span></a>
+    </div>
+  </header>
+
+  <!-- Full Hero -->
+  <div class="hero-full">
+    <div class="brand-year">2019</div>
+    <div class="hero-full-content reveal">
+      <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;letter-spacing:.5em;color:var(--gold);margin-bottom:32px;">Our Manifesto · 我们的宣言</p>
+      <div class="big-quote">
+        "时尚不是规则，<br/>时尚是<em>灵魂的自由</em>。"
+      </div>
+      <p class="quote-attr">— 无限饰创始人 · 暗黑美学信条</p>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-text">SCROLL</div>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+
+  <!-- Story 1 -->
+  <div class="story-section">
+    <div class="story-grid reveal">
+      <div class="story-visual" style="background:linear-gradient(145deg,#0a0012,#1a0025,#080010);">🌑</div>
+      <div class="story-text">
+        <div class="story-num">01</div>
+        <div class="story-label">The Beginning · 起源</div>
+        <h2 class="story-heading">从黑暗中<br/>诞生的美丽</h2>
+        <p class="story-body">2019年，三位来自上海的设计师——在发现主流时尚无法容纳他们灵魂深处的美学表达后——决定创建一个专属于暗黑美学爱好者的圣地。<br/><br/>无限饰，从一间只有18平方米的工作室出发，带着对蕾丝、阴影与哥特美学的深沉热爱，开始了这段旅程。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story 2 -->
+  <div class="story-section" style="padding:0;">
+    <div class="story-grid reverse reveal">
+      <div class="story-visual" style="background:linear-gradient(145deg,#1a0010,#2a0020,#0f0008);">🦋</div>
+      <div class="story-text">
+        <div class="story-num">02</div>
+        <div class="story-label">The Vision · 愿景</div>
+        <h2 class="story-heading">让每个灵魂<br/>找到自己的语言</h2>
+        <p class="story-body">我们相信，每一种穿搭风格都是一种语言，每一件服装都是一段独白。哥特的神秘、洛丽塔的梦幻、朋克的反叛——这些都是真实存在的灵魂表达。<br/><br/>无限饰的使命，是让这些声音被看见、被尊重、被珍视。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story 3 -->
+  <div class="story-section">
+    <div class="story-grid reveal">
+      <div class="story-visual" style="background:linear-gradient(145deg,#001018,#001a28,#000c10);">⚗️</div>
+      <div class="story-text">
+        <div class="story-num">03</div>
+        <div class="story-label">The Craft · 工艺</div>
+        <h2 class="story-heading">每一针每一线<br/>都是对美的承诺</h2>
+        <p class="story-body">我们与全球50余位独立设计师和传统工坊合作，坚持每件单品至少经过三道手工工艺审核。从法国进口的蕾丝面料，到日本传统纺织技术的运用，无限饰的品质标准从不妥协。<br/><br/>美，值得被认真对待。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Values -->
+  <div class="values-section reveal">
+    <div><p class="section-eyebrow">Our Values · 我们的价值观</p><h2 class="section-title">三大核心信念</h2></div>
+    <div class="values-grid">
+      <div class="value-card"><div class="value-icon">🖤</div><div class="value-title">真实 Authenticity</div><div class="value-desc">我们拒绝模仿，拒绝妥协。每一个合作品牌都必须有自己独特的灵魂与坚守的美学立场。</div></div>
+      <div class="value-card"><div class="value-icon">✨</div><div class="value-title">品质 Quality</div><div class="value-desc">从原料选取到最终成品，无限饰的每件单品都经过严格的品质把控，假一赔十，品质守护。</div></div>
+      <div class="value-card"><div class="value-icon">🌌</div><div class="value-title">包容 Inclusivity</div><div class="value-desc">无论你是刚入门的新人还是资深的暗黑美学圈层成员，无限饰都是你的家。没有边界，无限可能。</div></div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline-section reveal">
+    <div><p class="section-eyebrow">Milestones · 品牌历程</p><h2 class="section-title">无限饰的成长足迹</h2></div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-left"><div class="tl-year">2019</div><div class="tl-title">无限饰成立</div><div class="tl-event">三位创始人在上海创立无限饰，专注哥特与暗黑美学服饰。</div></div>
+        <div><div class="timeline-dot"></div></div>
+        <div class="timeline-right"></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-left"></div>
+        <div><div class="timeline-dot"></div></div>
+        <div class="timeline-right"><div class="tl-year">2020</div><div class="tl-title">电商平台上线</div><div class="tl-event">正式开设线上商城，首月销售额突破50万元，获得天使轮融资。</div></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-left"><div class="tl-year">2021</div><div class="tl-title">扩展品类</div><div class="tl-event">加入洛丽塔、朋克、赛博朋克等多种风格线，注册用户突破10万。</div></div>
+        <div><div class="timeline-dot"></div></div>
+        <div class="timeline-right"></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-left"></div>
+        <div><div class="timeline-dot"></div></div>
+        <div class="timeline-right"><div class="tl-year">2023</div><div class="tl-title">暗黑盛典系列</div><div class="tl-event">推出年度限定「暗黑盛典」系列，150件限量单品1分钟内售罄。</div></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-left"><div class="tl-year">2025</div><div class="tl-title">全新旗舰平台</div><div class="tl-event">INFINITÉ全新旗舰电商平台上线，汇聚9大风格宇宙，1000+件精选单品。</div></div>
+        <div><div class="timeline-dot"></div></div>
+        <div class="timeline-right"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team -->
+  <div class="team-section reveal">
+    <div style="text-align:center;"><p class="section-eyebrow">The Founders · 创始团队</p><h2 class="section-title">暗黑美学的守护者</h2></div>
+    <div class="team-grid">
+      <div class="team-card"><div class="team-avatar t1"><img src="avatar/developer/1.jpg" alt="窦宇杰" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.onerror=null;this.src='avatar/1.jpg';" /></div><div class="team-name">窦宇杰</div><div class="team-role">创始人 · 首席执行官</div></div>
+      <div class="team-card"><div class="team-avatar t2"><img src="avatar/developer/2.jpg" alt="冯锦轩" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.onerror=null;this.src='avatar/2.jpg';" /></div><div class="team-name">冯锦轩</div><div class="team-role">联合创始人 · 首席设计官</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-top">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-cn">无限饰穿搭商场</span><span class="logo-en">INFINITÉ</span></a>
+        <p class="footer-desc">无限饰穿搭商场，专注于暗黑与特别美学服饰。我们相信，时尚是灵魂最真实的语言。</p>
+      </div>
+      <div>
+        <div class="footer-col-title">风格系列</div>
+        <ul class="footer-links">
+          <li><a href="categories.html?style=哥特暗黑">哥特暗黑</a></li>
+          <li><a href="categories.html?style=洛丽塔">洛丽塔</a></li>
+          <li><a href="categories.html?style=朋克锋芒">朋克锋芒</a></li>
+          <li><a href="categories.html?style=原宿风格">原宿风格</a></li>
+          <li><a href="categories.html?style=赛博朋克">赛博朋克</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">购物指南</div>
+        <ul class="footer-links">
+          <li><a href="size-guide.html">尺码参考</a></li>
+          <li><a href="shipping-info.html">配送说明</a></li>
+          <li><a href="return-policy.html">退换货政策</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">关于我们</div>
+        <ul class="footer-links">
+          <li><a href="brand-story.html">品牌故事</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 无限饰穿搭商场 INFINITÉ · 保留所有权利</span>
+      <div class="footer-payments"><span>微信支付</span><span>·</span><span>支付宝</span><span>·</span><span>银联</span></div>
+    </div>
+  </footer>
+
+  <script>
+    const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+    (function a(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a);})();
+    document.querySelectorAll('a,button').forEach(el=>{el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';});el.addEventListener('mouseleave',()=>{cursor.style.width='12px';cursor.style.height='12px';});});
+    document.querySelectorAll('.reveal').forEach(el=>new IntersectionObserver(([e])=>{if(e.isIntersecting)el.classList.add('visible');},{threshold:.06}).observe(el));
+    window.addEventListener('scroll',()=>{document.getElementById('hdr').classList.toggle('scrolled',window.scrollY>60);});
+
+    // Header functionality
+    function showSearch() {
+      alert('搜索功能开发中...');
+    }
+
+    function showWishlist() {
+      alert('收藏功能开发中...');
+    }
+
+    function showCart() {
+      alert('购物车功能开发中...');
+    }
+
+    function showUserProfile() {
+      alert('个人中心功能开发中...');
+    }
+  </script>
+  <script src="frontend-functions.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录/注册 · INFINITÉ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body { background: var(--deep); color: var(--bone); font-family: 'Noto Sans SC', sans-serif; }
+    .login-main { max-width: 420px; margin: 120px auto 0; background: var(--panel, #18131c); border-radius: 18px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); padding: 48px 36px; }
+    .login-title { font-family: 'Cinzel Decorative', cursive; font-size: 28px; color: var(--gold); text-align: center; margin-bottom: 22px; }
+    .login-tabs { display: flex; gap: 0; margin-bottom: 28px; border-bottom: 1px solid var(--border, #2a2230); }
+    .login-tab { flex: 1; text-align: center; padding: 12px 0; font-size: 16px; color: var(--silver); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s; }
+    .login-tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
+    .login-form { display: flex; flex-direction: column; gap: 18px; }
+    .login-form input { background: rgba(255,255,255,0.03); border: 1px solid rgba(201,168,76,0.08); border-radius: 6px; padding: 12px; color: var(--bone); font-size: 15px; outline: none; transition: border 0.2s; }
+    .login-form input:focus { border: 1.5px solid var(--gold); }
+    .login-form button { background: var(--blood); color: var(--lace); border: none; border-radius: 6px; padding: 12px 0; font-size: 16px; font-family: 'Noto Serif SC', serif; margin-top: 8px; cursor: pointer; transition: background 0.2s; }
+    .login-form button:hover { background: var(--rose); }
+    .login-switch { text-align: right; margin-top: 8px; color: var(--silver); font-size: 13px; cursor: pointer; }
+    .login-role { display: flex; gap: 16px; margin: 0 0 10px 0; }
+    .login-role label { font-size: 14px; color: var(--silver); }
+    .login-msg { text-align: center; margin-top: 10px; color: var(--rose); font-size: 14px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="login-main">
+    <div class="login-title">INFINITÉ 账户</div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchTab('login')">登录</button>
+      <button class="login-tab" onclick="switchTab('register')">注册</button>
+    </div>
+    <form class="login-form" id="login-form">
+      <div class="login-role">
+        <label><input type="radio" name="role" value="user" checked> 用户</label>
+        <label><input type="radio" name="role" value="admin"> 管理员</label>
+      </div>
+      <input type="text" name="username" placeholder="用户名" required />
+      <input type="password" name="password" placeholder="密码" required />
+      <button type="submit">登录</button>
+      <div class="login-switch" onclick="switchTab('register')">没有账户？去注册</div>
+      <div class="login-msg" id="login-msg"></div>
+    </form>
+    <form class="login-form" id="register-form" style="display:none;">
+      <input type="text" name="username" placeholder="用户名" required />
+      <input type="email" name="email" placeholder="邮箱" required />
+      <input type="password" name="password" placeholder="密码" required />
+      <button type="submit">注册</button>
+      <div class="login-switch" onclick="switchTab('login')">已有账户？去登录</div>
+      <div class="login-msg" id="register-msg"></div>
+      <div style="margin-top: 8px;">
+        <label style="font-size: 13px; color: var(--silver);">
+          <input type="checkbox" id="auto-login-toggle" /> 注册后自动登录
+        </label>
+      </div>
+    </form>
+  </div>
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+    const USER_PROFILE_KEY = 'infinite_user_profile';
+
+    function switchTab(tab) {
+      document.querySelectorAll('.login-tab').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.login-form').forEach(f => f.style.display = 'none');
+      if(tab==='login') {
+        document.querySelector('.login-tab:nth-child(1)').classList.add('active');
+        document.getElementById('login-form').style.display = 'flex';
+      } else {
+        document.querySelector('.login-tab:nth-child(2)').classList.add('active');
+        document.getElementById('register-form').style.display = 'flex';
+      }
+    }
+
+    async function fetchUsers() {
+      const res = await fetch(`${API_BASE}/users`);
+      const result = await res.json();
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error(result.error || '用户数据获取失败');
+      }
+      return result.data;
+    }
+
+    document.getElementById('login-form').onsubmit = async function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = Object.fromEntries(new FormData(form));
+      const loginMsg = document.getElementById('login-msg');
+      loginMsg.textContent = '';
+
+      const username = String(data.username || '').trim();
+      const password = String(data.password || '');
+      const role = String(data.role || 'user');
+
+      if (!username || !password) {
+        loginMsg.textContent = '请输入用户名和密码';
+        return;
+      }
+
+      if (role === 'admin') {
+        if (username === 'admin' && password === 'admin') {
+          localStorage.setItem('role', 'admin');
+          window.location.href = 'admin.html';
+        } else {
+          loginMsg.textContent = '管理员账号或密码错误';
+        }
+        return;
+      }
+
+      try {
+        const users = await fetchUsers();
+        const matched = users.find((u) => String(u.username || '') === username && String(u.password || '') === password);
+        if (!matched) {
+          loginMsg.textContent = '用户名或密码错误';
+          return;
+        }
+
+        localStorage.setItem('role', 'user');
+        const profile = {
+          username: matched.username || username,
+          user_id: matched.user_id || matched.id || null,
+          email: matched.email || '',
+          phone: matched.phone || '-',
+          address: matched.address || '-',
+          level: matched.member_level || '普通',
+          points: 0,
+          avatar: '👤'
+        };
+        localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile));
+        // 同步写入 login_id（兼容 frontend-functions.js 的 getItem('login_id')）
+        try { localStorage.setItem('login_id', String(profile.user_id || matched.id || '')); } catch (e) {}
+        // 写登录时间戳，跨页面共享
+        try { localStorage.setItem('login_at', String(Date.now())); } catch (e) {}
+        window.location.href = 'user_center.html';
+      } catch (error) {
+        loginMsg.textContent = `登录失败：${error.message || '请稍后重试'}`;
+      }
+    };
+
+    document.getElementById('register-form').onsubmit = async function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = Object.fromEntries(new FormData(form));
+      const registerMsg = document.getElementById('register-msg');
+      registerMsg.textContent = '';
+
+      const username = String(data.username || '').trim();
+      const email = String(data.email || '').trim();
+      const password = String(data.password || '');
+
+      if (username.length < 3 || username.length > 18) {
+        registerMsg.textContent = '用户名长度必须在3到18个字符之间';
+        return;
+      }
+
+      if (password.length < 6 || password.length > 20) {
+        registerMsg.textContent = '密码长度必须在6到20个字符之间';
+        return;
+      }
+
+      if (!username || !email || !password) {
+        registerMsg.textContent = '请完整填写注册信息';
+        return;
+      }
+
+      try {
+        const users = await fetchUsers();
+        const exists = users.some((u) => String(u.username || '') === username);
+        if (exists) {
+          registerMsg.textContent = '用户名已存在，请更换';
+          return;
+        }
+
+        const res = await fetch(`${API_BASE}/users`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username,
+            email,
+            password,
+            member_level: '普通',
+            status: 'active'
+          })
+        });
+        const result = await res.json();
+
+        if (!result.success) {
+          registerMsg.textContent = result.error || '注册失败，请稍后重试';
+          return;
+        }
+
+        registerMsg.style.color = 'var(--gold)';
+        registerMsg.textContent = '注册成功，请登录';
+        switchTab('login');
+        const loginForm = document.getElementById('login-form');
+        const loginUsernameInput = loginForm.querySelector('input[name="username"]');
+        const loginPasswordInput = loginForm.querySelector('input[name="password"]');
+        const loginMsg = document.getElementById('login-msg');
+        loginUsernameInput.value = username;
+        loginPasswordInput.value = '';
+        loginMsg.textContent = '请使用刚注册的账号登录';
+        if (document.getElementById('auto-login-toggle').checked) {
+          loginPasswordInput.value = password;
+          loginForm.dispatchEvent(new Event('submit'));
+          return;
+        }
+        loginPasswordInput.focus();
+      } catch (error) {
+        registerMsg.textContent = `注册失败：${error.message || '请稍后重试'}`;
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>无限饰穿搭商场 · INFINITÉ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0608;
+      --bone: #f5efe8;
+      --blood: #8b1a1a;
+      --rose: #c9405a;
+      --gold: #c9a84c;
+      --silver: #b8b8c8;
+      --mist: #1e1520;
+      --lace: #e8ddd0;
+      --deep: #120d15;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep);
+      color: var(--bone);
+      font-family: 'Noto Sans SC', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.3s, height 0.3s, border-color 0.3s;
+      opacity: 0.7;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.35;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 800;
+      padding: 0 48px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(10,6,8,0.97) 0%, transparent 100%);
+      backdrop-filter: blur(4px);
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .logo-cn {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.35em;
+      color: var(--lace);
+      opacity: 0.8;
+    }
+    .logo-en {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      background: linear-gradient(135deg, var(--gold) 0%, #e8c96d 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    nav {
+      display: flex;
+      gap: 64px;
+      align-items: center;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    nav a {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      color: var(--silver);
+      text-decoration: none;
+      transition: color 0.3s;
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0; right: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s ease;
+    }
+    nav a:hover { color: var(--gold); }
+    nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    .header-icons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--silver);
+      cursor: none;
+      font-size: 18px;
+      transition: color 0.3s;
+      padding: 4px;
+    }
+    .icon-btn:hover { color: var(--gold); }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 70% 40%, rgba(139,26,26,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 60% at 20% 70%, rgba(100,20,120,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(18,13,21,1) 0%, transparent 60%),
+        linear-gradient(145deg, #0a0608 0%, #1a0d1e 40%, #0f0810 100%);
+    }
+
+    /* Animated orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      animation: orb-drift 12s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(139,26,26,0.25) 0%, transparent 70%);
+      top: -100px; right: 10%;
+      animation-duration: 14s;
+    }
+    .orb-2 {
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(120,30,150,0.2) 0%, transparent 70%);
+      bottom: 10%; left: 5%;
+      animation-duration: 10s;
+      animation-delay: -4s;
+    }
+    .orb-3 {
+      width: 250px; height: 250px;
+      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+      top: 30%; left: 35%;
+      animation-duration: 16s;
+      animation-delay: -8s;
+    }
+
+    @keyframes orb-drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(30px, -40px) scale(1.08); }
+    }
+
+    /* Decorative lines */
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .hero-lines svg {
+      position: absolute;
+      width: 100%; height: 100%;
+      opacity: 0.08;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 80px;
+      max-width: 700px;
+      animation: fade-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 15px;
+      letter-spacing: 0.5em;
+      color: var(--gold);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fade-up 1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .hero-title {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(38px, 5vw, 68px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fade-up 1s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .hero-title .line-1 {
+      background: linear-gradient(135deg, var(--bone) 0%, var(--lace) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-title .line-2 {
+      background: linear-gradient(135deg, var(--gold) 0%, #e8c96d 60%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(13px, 1.5vw, 16px);
+      font-weight: 300;
+      line-height: 1.9;
+      letter-spacing: 0.15em;
+      color: var(--silver);
+      margin: 28px 0 44px;
+      opacity: 0;
+      animation: fade-up 1s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 20px;
+      opacity: 0;
+      animation: fade-up 1s 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .btn-primary {
+      padding: 14px 36px;
+      background: linear-gradient(135deg, var(--blood) 0%, #6b1515 100%);
+      color: var(--lace);
+      border: 1px solid rgba(201,168,76,0.4);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s;
+      cursor: none;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--rose) 0%, var(--blood) 100%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary span { position: relative; z-index: 1; }
+
+    .btn-ghost {
+      padding: 14px 36px;
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.5);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      text-decoration: none;
+      transition: all 0.4s;
+      cursor: none;
+    }
+    .btn-ghost:hover {
+      background: rgba(201,168,76,0.08);
+      border-color: var(--gold);
+    }
+
+    /* Floating product previews */
+    .hero-float {
+      position: absolute;
+      right: 80px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      opacity: 0;
+      animation: fade-up 1.2s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .float-card {
+      width: 180px;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(201,168,76,0.15);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s, border-color 0.45s;
+    }
+    .float-card:nth-child(2) { transform: translateY(30px); }
+    .float-card:nth-child(4) { transform: translateY(30px); }
+    .float-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--gold);
+      box-shadow: 0 14px 40px rgba(201, 168, 76, 0.18);
+      z-index: 5;
+    }
+    .float-card:nth-child(2):hover { transform: translateY(24px) scale(1.02); }
+    .float-card:nth-child(4):hover { transform: translateY(24px) scale(1.02); }
+
+    .float-card-img {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .float-card-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .float-card-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+    }
+
+    .fc-1 { background: linear-gradient(145deg, #1a0a12, #2d0f1f); }
+    .fc-2 { background: linear-gradient(145deg, #0d0d1a, #1a1a2e); }
+    .fc-3 { background: linear-gradient(145deg, #1a0a0a, #2e1515); }
+    .fc-4 { background: linear-gradient(145deg, #0a1a12, #0f2d1f); }
+
+    .float-card-label {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 12px;
+      background: linear-gradient(to top, rgba(10,6,8,0.95) 0%, transparent 100%);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--silver);
+    }
+    .float-card-price {
+      color: var(--gold);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    /* ===== MARQUEE ===== */
+    .marquee-section {
+      padding: 20px 0;
+      background: linear-gradient(to right, var(--blood) 0%, #4a0d10 50%, var(--blood) 100%);
+      overflow: hidden;
+      border-top: 1px solid rgba(201,168,76,0.2);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 25s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 11px;
+      letter-spacing: 0.4em;
+      color: rgba(245,239,232,0.7);
+      padding: 0 40px;
+      flex-shrink: 0;
+    }
+    .marquee-sep {
+      color: var(--gold);
+      padding: 0 8px;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ===== CATEGORIES ===== */
+    .section {
+      padding: 120px 80px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 64px;
+    }
+
+    .section-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 13px;
+      letter-spacing: 0.5em;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--bone);
+      line-height: 1.3;
+    }
+
+    .see-all {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 12px;
+      letter-spacing: 0.35em;
+      color: var(--silver);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(184,184,200,0.3);
+      padding-bottom: 2px;
+      transition: all 0.3s;
+    }
+    .see-all:hover { color: var(--gold); border-color: var(--gold); }
+
+    /* Category grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 320px 320px;
+      gap: 16px;
+    }
+
+    .cat-card {
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      border: 1px solid rgba(255,255,255,0.04);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201,168,76,0.35);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.26);
+    }
+
+    .cat-card-clicked {
+      animation: catCardPress 0.22s ease;
+    }
+
+    @keyframes catCardPress {
+      0% { transform: translateY(-4px) scale(1); }
+      50% { transform: translateY(-1px) scale(0.985); }
+      100% { transform: translateY(-4px) scale(1); }
+    }
+
+    .cat-card:first-child {
+      grid-row: 1 / 3;
+    }
+
+    .cat-bg {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .cat-card:hover .cat-bg { transform: scale(1.06); }
+
+    .cat-gothic {
+      background:
+        radial-gradient(ellipse 60% 60% at 50% 30%, rgba(80,0,80,0.5) 0%, transparent 60%),
+        linear-gradient(145deg, #0d0010, #1a0020, #0a0010);
+    }
+    .cat-lolita {
+      background:
+        radial-gradient(ellipse 70% 70% at 50% 50%, rgba(180,60,100,0.35) 0%, transparent 70%),
+        linear-gradient(145deg, #200010, #2a0518, #1a0010);
+    }
+    .cat-punk {
+      background:
+        radial-gradient(ellipse 70% 70% at 50% 50%, rgba(200,100,0,0.3) 0%, transparent 70%),
+        linear-gradient(145deg, #1a1000, #201500, #0f0a00);
+    }
+    .cat-harajuku {
+      background:
+        radial-gradient(ellipse 70% 70% at 50% 50%, rgba(0,150,200,0.3) 0%, transparent 70%),
+        linear-gradient(145deg, #000d1a, #001525, #000810);
+    }
+    .cat-cyber {
+      background:
+        radial-gradient(ellipse 70% 70% at 50% 50%, rgba(0,200,150,0.3) 0%, transparent 70%),
+        linear-gradient(145deg, #001a15, #002520, #000f0a);
+    }
+
+    .cat-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,6,8,0.9) 0%, rgba(10,6,8,0.2) 50%, transparent 100%);
+    }
+
+    .cat-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px 28px 24px;
+    }
+
+    .cat-name {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--bone);
+      margin-bottom: 6px;
+    }
+
+    .cat-card:first-child .cat-name { font-size: 28px; }
+
+    .cat-desc {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: var(--silver);
+      margin-bottom: 16px;
+    }
+
+    .cat-count {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    /* ===== PRODUCTS ===== */
+    .products-section {
+      background: linear-gradient(180deg, var(--deep) 0%, #0d0a10 50%, var(--deep) 100%);
+      padding: 120px 80px;
+    }
+
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .prod-card {
+      position: relative;
+      cursor: none;
+    }
+
+    .prod-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .prod-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .prod-fallback {
+      position: absolute;
+      inset: 0;
+    }
+
+    .prod-img-inner {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 70px;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .prod-card:hover {
+  box-shadow: 0 20px 48px 0 rgba(201,168,76,0.22), 0 2px 8px 0 rgba(139,26,26,0.10);
+  border-color: var(--gold);
+}
+.prod-card:hover .prod-brand {
+  color: #fffbe6;
+  text-shadow: 0 0 12px var(--gold), 0 0 2px #fffbe6;
+  font-weight: 700;
+  opacity: 1;
+}
+.prod-card:hover .prod-img-inner { transform: scale(1.08); }
+
+    .prod-actions {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px;
+      background: linear-gradient(to top, rgba(10,6,8,0.95), transparent);
+      display: flex;
+      gap: 10px;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .prod-card:hover .prod-actions { transform: translateY(0); }
+
+    .prod-act-btn {
+      flex: 1;
+      padding: 10px;
+      background: rgba(139,26,26,0.8);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--lace);
+      font-family: 'Noto Serif SC', serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      cursor: none;
+      transition: all 0.3s;
+    }
+    .prod-act-btn:hover { background: var(--blood); border-color: var(--gold); }
+
+    .prod-tag {
+      position: absolute;
+      top: 12px; left: 12px;
+      padding: 4px 10px;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+    }
+    .tag-new { background: var(--blood); color: var(--lace); }
+    .tag-hot { background: rgba(201,168,76,0.2); border: 1px solid var(--gold); color: var(--gold); }
+    .tag-limited { background: rgba(100,20,120,0.4); border: 1px solid rgba(180,60,200,0.5); color: #d080f0; }
+
+    .prod-info { padding: 0 4px; }
+    .prod-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+    .prod-name {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: var(--bone);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .prod-category {
+      font-size: 12px;
+      color: var(--silver);
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+    .prod-desc {
+      font-size: 12px;
+      color: var(--silver);
+      opacity: 0.78;
+      line-height: 1.55;
+      margin-bottom: 8px;
+      min-height: 38px;
+    }
+    .prod-price {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .price-now {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--rose);
+    }
+    .price-was {
+      font-size: 13px;
+      color: var(--silver);
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+    .prod-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .stars { color: var(--gold); font-size: 11px; letter-spacing: 1px; }
+    .rating-count { font-size: 11px; color: var(--silver); opacity: 0.6; }
+
+    /* Product backgrounds */
+    .pb-1 { background: linear-gradient(145deg, #1a0020, #2d0040, #150015); }
+    .pb-2 { background: linear-gradient(145deg, #200010, #3a0520, #180008); }
+    .pb-3 { background: linear-gradient(145deg, #001020, #001830, #000c18); }
+    .pb-4 { background: linear-gradient(145deg, #1a1500, #2a2000, #100f00); }
+    .pb-5 { background: linear-gradient(145deg, #0a001a, #180030, #080012); }
+    .pb-6 { background: linear-gradient(145deg, #1a0008, #2e0010, #120005); }
+    .pb-7 { background: linear-gradient(145deg, #001a10, #002820, #000f08); }
+    .pb-8 { background: linear-gradient(145deg, #180018, #280028, #0f000f); }
+
+    /* ===== BANNER ===== */
+    .banner-section {
+      padding: 0 80px 120px;
+    }
+
+    .banner {
+      position: relative;
+      height: 420px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      border: 1px solid rgba(201,168,76,0.15);
+    }
+
+    .banner-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 80% at 80% 50%, rgba(139,26,26,0.5) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 80% at 10% 50%, rgba(100,20,120,0.3) 0%, transparent 60%),
+        linear-gradient(135deg, #0d0010 0%, #1a0520 40%, #1a0010 100%);
+    }
+
+    .banner-deco {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 160px;
+      opacity: 0.12;
+      filter: blur(2px);
+    }
+
+    .banner-content {
+      position: relative;
+      z-index: 2;
+      padding: 60px 80px;
+      max-width: 560px;
+    }
+
+    .banner-tag {
+      display: inline-block;
+      padding: 5px 16px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.35);
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+
+    .banner-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(26px, 3vw, 40px);
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      line-height: 1.4;
+      color: var(--bone);
+      margin-bottom: 16px;
+    }
+    .banner-title em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .banner-desc {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.9;
+      letter-spacing: 0.1em;
+      color: var(--silver);
+      margin-bottom: 32px;
+    }
+
+    /* ===== FEATURES ===== */
+    .features-section {
+      padding: 80px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .feature-item {
+      background: var(--deep);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-icon {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .feature-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 15px;
+      letter-spacing: 0.2em;
+      color: var(--bone);
+    }
+
+    .feature-desc {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      line-height: 1.8;
+      color: var(--silver);
+      opacity: 0.7;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #060408;
+      padding: 80px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 60px;
+    }
+
+    .footer-brand .logo-en { font-size: 18px; }
+    .footer-desc {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 12px;
+      font-weight: 300;
+      line-height: 1.9;
+      letter-spacing: 0.12em;
+      color: var(--silver);
+      opacity: 0.6;
+      margin-top: 16px;
+      max-width: 260px;
+    }
+
+    .footer-col-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .footer-links a {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--silver);
+      opacity: 0.6;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .footer-links a:hover { opacity: 1; color: var(--bone); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-copy {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      color: var(--silver);
+      opacity: 0.4;
+    }
+
+    .footer-payments {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--silver);
+      opacity: 0.4;
+    }
+
+    /* ===== SCROLL ANIMATIONS ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Decorative divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 80px;
+      margin-bottom: 0;
+    }
+    .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, rgba(201,168,76,0.3), transparent); }
+    .divider-gem {
+      font-size: 14px;
+      color: var(--gold);
+      opacity: 0.6;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--deep); }
+    ::-webkit-scrollbar-thumb { background: var(--blood); }
+
+    @media (max-width: 1024px) {
+      .hero-float { display: none; }
+      .hero-content { max-width: 100%; }
+      .cat-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .cat-card:first-child { grid-row: auto; }
+      .prod-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-section { grid-template-columns: repeat(2, 1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-cn">无限饰穿搭商场</span>
+      <span class="logo-en">INFINITÉ</span>
+    </div>
+    <nav>
+      <a href="categories.html">风格系列</a>
+      <a href="brand-story.html">品牌故事</a>
+    </nav>
+    <div class="header-icons">
+      <a href="user_center.html" class="header-avatar-link" id="header-user-avatar" title="我的账户"><span class="user-avatar-header">👤</span></a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="hero-lines">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <path d="M0,450 C360,350 720,550 1440,450" stroke="rgba(201,168,76,0.3)" stroke-width="1" fill="none"/>
+        <path d="M0,500 C400,400 800,600 1440,500" stroke="rgba(201,168,76,0.15)" stroke-width="1" fill="none"/>
+        <circle cx="200" cy="200" r="150" stroke="rgba(201,168,76,0.08)" stroke-width="1" fill="none"/>
+        <circle cx="200" cy="200" r="100" stroke="rgba(201,168,76,0.05)" stroke-width="1" fill="none"/>
+        <circle cx="1200" cy="700" r="200" stroke="rgba(139,26,26,0.1)" stroke-width="1" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">The Dark Aesthetic Collective · 暗黑美学集合地</p>
+      <h1 class="hero-title">
+        <div class="line-1">无限饰</div>
+        <div class="line-2">INFINITÉ</div>
+      </h1>
+      <p class="hero-subtitle">
+        穿越黑暗美学的边界，探索哥特、Lolita、朋克与赛博<br/>
+        每一件单品，都是你独特灵魂的倾诉
+      </p>
+      <div class="hero-cta">
+        <a href="#" class="btn-primary"><span>探索系列</span></a>
+        <a href="#" class="btn-ghost">品牌故事</a>
+      </div>
+    </div>
+
+    <div class="hero-float" id="hero-float">
+      <div class="float-card fc-1" data-idx="0">
+        <div class="float-card-img">⏳</div>
+        <div class="float-card-label">
+          <div>加载中...</div>
+          <div class="float-card-price">--</div>
+        </div>
+      </div>
+      <div class="float-card fc-2" data-idx="1">
+        <div class="float-card-img">⏳</div>
+        <div class="float-card-label">
+          <div>加载中...</div>
+          <div class="float-card-price">--</div>
+        </div>
+      </div>
+      <div class="float-card fc-3" data-idx="2">
+        <div class="float-card-img">⏳</div>
+        <div class="float-card-label">
+          <div>加载中...</div>
+          <div class="float-card-price">--</div>
+        </div>
+      </div>
+      <div class="float-card fc-4" data-idx="3">
+        <div class="float-card-img">⏳</div>
+        <div class="float-card-label">
+          <div>加载中...</div>
+          <div class="float-card-price">--</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee-section">
+    <div class="marquee-track" id="marqueeTrack">
+      <span class="marquee-item">GOTHIC <span class="marquee-sep">✦</span> LOLITA <span class="marquee-sep">✦</span> PUNK <span class="marquee-sep">✦</span> HARAJUKU <span class="marquee-sep">✦</span> CYBERPUNK <span class="marquee-sep">✦</span> DARKWAVE <span class="marquee-sep">✦</span> VISUAL KEI <span class="marquee-sep">✦</span> COTTAGECORE <span class="marquee-sep">✦</span> STEAMPUNK <span class="marquee-sep">✦</span> EMO <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">GOTHIC <span class="marquee-sep">✦</span> LOLITA <span class="marquee-sep">✦</span> PUNK <span class="marquee-sep">✦</span> HARAJUKU <span class="marquee-sep">✦</span> CYBERPUNK <span class="marquee-sep">✦</span> DARKWAVE <span class="marquee-sep">✦</span> VISUAL KEI <span class="marquee-sep">✦</span> COTTAGECORE <span class="marquee-sep">✦</span> STEAMPUNK <span class="marquee-sep">✦</span> EMO <span class="marquee-sep">✦</span></span>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <section class="section reveal">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">Aesthetic Universes</p>
+        <h2 class="section-title">探索风格宇宙</h2>
+      </div>
+      <a href="#" class="see-all">查看全部系列</a>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card" data-style="哥特暗黑">
+        <div class="cat-bg cat-gothic">🦇</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-name">Gothic Darkness</div>
+          <p class="cat-desc">黑暗哥特美学 · 蕾丝与阴影的交织</p>
+          <span class="cat-count">326 件单品</span>
+        </div>
+      </div>
+      <div class="cat-card" data-style="洛丽塔">
+        <div class="cat-bg cat-lolita">🎀</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-name">Lolita Dream</div>
+          <p class="cat-desc">洛丽塔幻境 · 少女与复古的融合</p>
+          <span class="cat-count">218 件单品</span>
+        </div>
+      </div>
+      <div class="cat-card" data-style="朋克">
+        <div class="cat-bg cat-punk">⚡</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-name">Punk Edge</div>
+          <p class="cat-desc">朋克锋芒 · 反叛与个性的宣言</p>
+          <span class="cat-count">184 件单品</span>
+        </div>
+      </div>
+      <div class="cat-card" data-style="原宿">
+        <div class="cat-bg cat-harajuku">🌸</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-name">Harajuku Chaos</div>
+          <p class="cat-desc">原宿混搭 · 色彩与创意的爆发</p>
+          <span class="cat-count">155 件单品</span>
+        </div>
+      </div>
+      <div class="cat-card" data-style="赛博朋克">
+        <div class="cat-bg cat-cyber">🤖</div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-name">Cyberpunk Future</div>
+          <p class="cat-desc">赛博朋克 · 科技与反乌托邦美学</p>
+          <span class="cat-count">132 件单品</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-gem">✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- Products -->
+  <section class="products-section reveal">
+    <div class="section-header">
+      <div>
+        <p class="section-eyebrow">New Arrivals</p>
+        <h2 class="section-title">本季新品</h2>
+      </div>
+      <a href="#" class="see-all">查看全部新品</a>
+    </div>
+    <div class="prod-grid" id="new-arrivals-grid">
+      <!-- 动态加载商品 -->
+    </div>
+  </section>
+
+  <!-- Banner -->
+  <div class="banner-section reveal">
+    <div class="banner">
+      <div class="banner-bg"></div>
+      <div class="banner-deco">🩸</div>
+      <div class="banner-content">
+        <div class="banner-tag">DARK SEASON 2025</div>
+        <h2 class="banner-title">
+          黑暗盛典<br/>
+          <em>秋冬限定系列</em>
+        </h2>
+        <p class="banner-desc">
+          每一针蕾丝，每一链铁环，都是反叛与美学的宣言。<br/>
+          本季暗黑盛典系列，限量150件，专属于真正的黑暗灵魂。
+        </p>
+        <a href="#" class="btn-primary"><span>立即抢购</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="features-section reveal">
+    <div class="feature-item">
+      <div class="feature-icon">🚚</div>
+      <div class="feature-title">全国顺丰包邮</div>
+      <div class="feature-desc">满299元免运费<br/>偏远地区酌情收取运费</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">🔄</div>
+      <div class="feature-title">30天无忧退换</div>
+      <div class="feature-desc">支持7天无理由退款<br/>30天质量问题退换</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">✨</div>
+      <div class="feature-title">正版品质保证</div>
+      <div class="feature-desc">全系列正品授权<br/>假一赔十，品质守护</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">👑</div>
+      <div class="feature-title">会员专属特权</div>
+      <div class="feature-desc">积分兑换好礼<br/>新品优先体验资格</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-cn">无限饰穿搭商场</span>
+          <span class="logo-en">INFINITÉ</span>
+        </div>
+        <p class="footer-desc">
+          无限饰穿搭商场，专注于暗黑与特别美学服饰。<br/>
+          我们相信，时尚是灵魂最真实的语言。
+        </p>
+      </div>
+      <div>
+        <div class="footer-col-title">风格系列</div>
+        <ul class="footer-links">
+          <li><a href="categories.html?style=哥特暗黑">哥特暗黑</a></li>
+          <li><a href="categories.html?style=洛丽塔">洛丽塔</a></li>
+          <li><a href="categories.html?style=朋克锋芒">朋克锋芒</a></li>
+          <li><a href="categories.html?style=原宿风格">原宿风格</a></li>
+          <li><a href="categories.html?style=赛博朋克">赛博朋克</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">购物指南</div>
+        <ul class="footer-links">
+          <li><a href="size-guide.html">尺码参考</a></li>
+          <li><a href="shipping-info.html">配送说明</a></li>
+          <li><a href="return-policy.html">退换货政策</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">关于我们</div>
+        <ul class="footer-links">
+          <li><a href="brand-story.html">品牌故事</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 无限饰穿搭商场 INFINITÉ · 保留所有权利</span>
+      <div class="footer-payments">
+        <span>微信支付</span>
+        <span>·</span>
+        <span>支付宝</span>
+        <span>·</span>
+        <span>银联</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // Hover effects on interactive elements
+    document.querySelectorAll('a, button, .cat-card, .prod-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px';
+        cursor.style.height = '20px';
+        ring.style.width = '56px';
+        ring.style.height = '56px';
+        ring.style.borderColor = 'rgba(201,168,76,0.9)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '12px';
+        cursor.style.height = '12px';
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(201,168,76,0.7)';
+      });
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // Header scroll effect
+    const header = document.querySelector('header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) {
+        header.style.background = 'rgba(10,6,8,0.97)';
+        header.style.backdropFilter = 'blur(12px)';
+      } else {
+        header.style.background = 'linear-gradient(to bottom, rgba(10,6,8,0.97) 0%, transparent 100%)';
+        header.style.backdropFilter = 'blur(4px)';
+      }
+    });
+
+    // Stagger product cards
+    document.querySelectorAll('.prod-card').forEach((card, i) => {
+      card.style.transitionDelay = (i * 0.08) + 's';
+    });
+
+    // ========== 本季新品 - 调用后端 API 渲染 ==========
+    const API_BASE = 'http://localhost:3000/api';
+    function renderNewArrivals(products) {
+      const grid = document.getElementById('new-arrivals-grid');
+      if (!grid) return;
+      if (!products || !products.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--silver);">暂无商品数据</div>';
+        return;
+      }
+      // 取前 4 个
+      const list = products.slice(0, 4);
+      grid.innerHTML = list.map(p => {
+        const imgUrl = p.image_url || `pic/${p.product_id || p.id}.jpg`;
+        const price = p.formatted_price || ('¥ ' + Number(p.price || 0).toFixed(2));
+        const stock = (p.stock !== undefined && p.stock !== null) ? p.stock : '';
+        const stockTag = (p.status === 'inactive') ? '已下架' : (stock !== '' && stock < 5 ? '仅剩' + stock : '新品');
+        const tagClass = (p.status === 'inactive') ? 'tag-out' : (stock !== '' && stock < 5 ? 'tag-hot' : 'tag-new');
+        const safeName = (p.name || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+        const safeBrand = (p.brand || 'INFINITÉ').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+        const safeCategory = (p.category || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+        return `
+        <div class="prod-card" onclick="window.location.href='product_detail.html?product_id=${p.product_id || p.id}'" style="cursor:pointer;">
+          <div class="prod-img">
+            <div class="prod-img-inner">
+              <img src="${imgUrl}" alt="${safeName}" style="width:100%;height:100%;object-fit:cover;" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'prod-img-inner pb-1\\'>🖤</div>';" />
+            </div>
+            <div class="prod-tag ${tagClass}">${stockTag}</div>
+          </div>
+          <div class="prod-info">
+            <div class="prod-name">${safeName}</div>
+            ${safeCategory ? `<div class="prod-category" style="font-size:11px;color:var(--silver);opacity:0.7;margin-top:2px;">${safeCategory}</div>` : ''}
+            <div class="prod-price">
+              <span class="price-now">${price}</span>
+            </div>
+            <div class="prod-brand">${safeBrand}</div>
+          </div>
+        </div>`;
+      }).join('');
+      // 重新启用 stagger
+      grid.querySelectorAll('.prod-card').forEach((card, i) => {
+        card.style.transitionDelay = (i * 0.08) + 's';
+      });
+    }
+    function loadNewArrivals() {
+      const grid = document.getElementById('new-arrivals-grid');
+      if (!grid) return;
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--silver);">加载中...</div>';
+      fetch(API_BASE + '/products?limit=4&sort=created_desc')
+        .then(r => r.ok ? r.json() : Promise.reject(r.statusText))
+        .then(data => {
+          if (data && data.success && Array.isArray(data.data)) {
+            renderNewArrivals(data.data);
+          } else {
+            renderNewArrivals([]);
+          }
+        })
+        .catch(err => {
+          console.warn('加载新品失败：', err);
+          // 兜底：尝试不带参数
+          fetch(API_BASE + '/products')
+            .then(r => r.ok ? r.json() : Promise.reject(r.statusText))
+            .then(data => renderNewArrivals(data && data.data ? data.data : []))
+            .catch(err2 => {
+              grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--rose);">商品加载失败：' + (err2.message || '网络错误') + '</div>';
+            });
+        });
+    }
+    // 启动加载
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadNewArrivals);
+    } else {
+      loadNewArrivals();
+    }
+
+    // ========== Hero 右侧交错浮动卡片 ==========
+    function renderHeroFloat(products) {
+      const grid = document.getElementById('hero-float');
+      if (!grid) return;
+      if (!products || !products.length) return;
+      const cards = grid.querySelectorAll('.float-card');
+      products.slice(0, 4).forEach((p, i) => {
+        const card = cards[i];
+        if (!card) return;
+        const imgUrl = `pic/${p.product_id || p.id}.jpg`;
+        const price = p.formatted_price || ('¥ ' + Number(p.price || 0).toFixed(2));
+        const safeName = (p.name || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+        card.onclick = () => window.location.href = 'product_detail.html?product_id=' + (p.product_id || p.id);
+        card.style.cursor = 'pointer';
+        card.innerHTML = `
+          <div class="float-card-img">
+            <img class="float-card-cover" src="${imgUrl}" alt="${safeName}" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="float-card-fallback" style="display:none;">🖤</div>
+          </div>
+          <div class="float-card-label">
+            <div>${safeName}</div>
+            <div class="float-card-price">${price}</div>
+          </div>
+        `;
+      });
+    }
+    function loadHeroFloat() {
+      const grid = document.getElementById('hero-float');
+      if (!grid) return;
+      fetch(API_BASE + '/products?limit=4&sort=created_desc')
+        .then(r => r.ok ? r.json() : Promise.reject(r.statusText))
+        .then(data => {
+          if (data && data.success && Array.isArray(data.data)) {
+            renderHeroFloat(data.data);
+          }
+        })
+        .catch(err => {
+          console.warn('加载 hero 浮动卡片失败：', err);
+          // 兜底
+          fetch(API_BASE + '/products')
+            .then(r => r.ok ? r.json() : Promise.reject(r.statusText))
+            .then(data => renderHeroFloat(data && data.data ? data.data : []))
+            .catch(() => {});
+        });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadHeroFloat);
+    } else {
+      loadHeroFloat();
+    }
+  </script>
+  <script src="frontend-functions.js"></script>
+</body>
+</html>
