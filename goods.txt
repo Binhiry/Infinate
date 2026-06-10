@@ -1,0 +1,19 @@
+# 淘宝商品爬取脚本（Python示例，需requests+BeautifulSoup）
+import requests
+from bs4 import BeautifulSoup
+
+shop_url = 'https://shop_url_here'  # 替换为你的淘宝店铺首页
+headers = {'User-Agent': 'Mozilla/5.0'}
+
+resp = requests.get(shop_url, headers=headers)
+soup = BeautifulSoup(resp.text, 'html.parser')
+
+with open('goods.txt', 'w', encoding='utf-8') as f:
+    for item in soup.select('.item'):
+        title = item.select_one('.title').get_text(strip=True)
+        price = item.select_one('.price').get_text(strip=True)
+        link = item.select_one('a')['href']
+        img = item.select_one('img')['src']
+        f.write(f'{title}\t{price}\t{link}\t{img}\n')
+
+print('淘宝商品信息已保存到 goods.txt')

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新品上市 · 无限饰穿搭商场</title>
+  <link rel="stylesheet" href="complete-styles.css" />
+  <style>
+    .page-hero { background: radial-gradient(ellipse 60% 70% at 50% 40%, rgba(139,26,26,0.3) 0%, transparent 65%), linear-gradient(160deg, #120008 0%, #1a0a0a 50%, #0d0010 100%); }
+
+    .shop-layout { display: grid; grid-template-columns: 260px 1fr; gap: 0; padding: 0 80px 100px; }
+
+    /* Sidebar */
+    .sidebar { padding-right: 48px; padding-top: 8px; }
+    .sidebar-section { margin-bottom: 40px; }
+    .sidebar-title { font-family: 'Noto Serif SC', serif; font-size: 13px; font-weight: 600; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(201,168,76,0.2); }
+    .sidebar-item { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: none; }
+    .sidebar-check { width: 16px; height: 16px; border: 1px solid rgba(255,255,255,0.15); background: transparent; cursor: none; transition: all 0.3s; appearance: none; -webkit-appearance: none; flex-shrink: 0; }
+    .sidebar-check:checked { background: var(--blood); border-color: var(--gold); }
+    .sidebar-label { font-family: 'Noto Serif SC', serif; font-size: 13px; font-weight: 300; letter-spacing: 0.15em; color: var(--silver); transition: color 0.3s; }
+    .sidebar-item:hover .sidebar-label { color: var(--bone); }
+
+    /* Price range */
+    .price-range { display: flex; gap: 10px; align-items: center; }
+    .price-input { width: 90px; padding: 8px 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: var(--bone); font-family: 'Noto Serif SC', serif; font-size: 12px; letter-spacing: 0.1em; outline: none; }
+    .price-sep { color: var(--silver); opacity: 0.5; }
+
+    /* Toolbar */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .result-count { font-family: 'Noto Serif SC', serif; font-size: 13px; font-weight: 300; letter-spacing: 0.2em; color: var(--silver); }
+    .result-count em { color: var(--gold); font-style: normal; }
+    .sort-select { padding: 8px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: var(--silver); font-family: 'Noto Serif SC', serif; font-size: 12px; letter-spacing: 0.15em; outline: none; cursor: none; }
+    .sort-select option { background: var(--deep); }
+
+    /* Products grid */
+    .prod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+    /* Product backgrounds */
+    .pb-1{background:linear-gradient(145deg,#1a0020,#2d0040,#150015);}
+    .pb-2{background:linear-gradient(145deg,#200010,#3a0520,#180008);}
+    .pb-3{background:linear-gradient(145deg,#001020,#001830,#000c18);}
+    .pb-4{background:linear-gradient(145deg,#1a1500,#2a2000,#100f00);}
+    .pb-5{background:linear-gradient(145deg,#0a001a,#180030,#080012);}
+    .pb-6{background:linear-gradient(145deg,#1a0008,#2e0010,#120005);}
+    .pb-7{background:linear-gradient(145deg,#001a10,#002820,#000f08);}
+    .pb-8{background:linear-gradient(145deg,#180018,#280028,#0f000f);}
+    .pb-9{background:linear-gradient(145deg,#1a0a00,#281200,#100600);}
+
+    /* Wishlist btn */
+    .wishlist-btn { position: absolute; top: 12px; right: 12px; background: rgba(10,6,8,0.7); border: none; font-size: 18px; cursor: none; padding: 6px; transition: transform 0.3s; z-index: 2; }
+    .wishlist-btn:hover { transform: scale(1.2); }
+
+    /* Pagination */
+    .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 64px; }
+    .page-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.08); background: transparent; color: var(--silver); font-family: 'Noto Serif SC', serif; font-size: 13px; cursor: none; transition: all 0.3s; }
+    .page-btn.active, .page-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+
+    /* New badge */
+    .new-badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; background: var(--blood); color: var(--lace); font-family: 'Noto Serif SC', serif; font-size: 10px; letter-spacing: 0.25em; z-index: 2; }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <header id="hdr">
+    <a href="index.html" class="logo"><span class="logo-cn">无限饰穿搭商场</span><span class="logo-en">INFINITÉ</span></a>
+    <nav>
+      <a href="categories.html">风格系列</a>
+      <a href="brand-story.html">品牌故事</a>
+    </nav>
+    <div class="header-icons">
+      <a href="user_center.html" class="header-avatar-link" id="header-user-avatar" title="我的账户"><span class="user-avatar-header">👤</span></a>
+    </div>
+  </header>
+
+  <div class="page-hero">
+    <div class="page-hero-content reveal">
+      <p class="page-eyebrow">New Arrivals · 每周上新</p>
+      <h1 class="page-title">新品上市</h1>
+      <p class="page-desc">最新入库的暗黑美学单品，每周更新。<br/>探索最前沿的特别穿搭。</p>
+    </div>
+  </div>
+
+  <div style="height:56px;"></div>
+
+  <div class="shop-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar reveal">
+      <div class="sidebar-section">
+        <div class="sidebar-title">风格分类</div>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" checked /><span class="sidebar-label">全部风格</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">哥特暗黑</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">洛丽塔</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">朋克锋芒</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">原宿混搭</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">赛博朋克</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">视觉系</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">蒸汽朋克</span></label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">单品类型</div>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">连衣裙 / 裙装</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">上衣 / T恤</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">外套 / 夹克</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">裤装 / 裙裤</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">配饰 / 首饰</span></label>
+        <label class="sidebar-item"><input type="checkbox" class="sidebar-check" /><span class="sidebar-label">鞋靴</span></label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">价格区间</div>
+        <div class="price-range">
+          <input class="price-input" type="number" placeholder="¥ 最低" />
+          <span class="price-sep">—</span>
+          <input class="price-input" type="number" placeholder="¥ 最高" />
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">颜色</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="width:28px;height:28px;background:#1a0020;border:2px solid var(--gold);border-radius:50%;cursor:none;"></div>
+          <div style="width:28px;height:28px;background:#8b1a1a;border:1px solid rgba(255,255,255,0.15);border-radius:50%;cursor:none;"></div>
+          <div style="width:28px;height:28px;background:#1a1a2e;border:1px solid rgba(255,255,255,0.15);border-radius:50%;cursor:none;"></div>
+          <div style="width:28px;height:28px;background:#f5efe8;border:1px solid rgba(255,255,255,0.2);border-radius:50%;cursor:none;"></div>
+          <div style="width:28px;height:28px;background:#2e0d10;border:1px solid rgba(255,255,255,0.15);border-radius:50%;cursor:none;"></div>
+          <div style="width:28px;height:28px;background:#0a1a12;border:1px solid rgba(255,255,255,0.15);border-radius:50%;cursor:none;"></div>
+        </div>
+      </div>
+
+      <a href="#" class="btn-primary" style="width:100%;text-align:center;"><span>应用筛选</span></a>
+    </aside>
+
+    <!-- Main -->
+    <div class="shop-main reveal">
+      <div class="toolbar">
+        <span class="result-count">共找到 <em>127</em> 件新品</span>
+        <select class="sort-select">
+          <option>综合排序</option>
+          <option>最新上架</option>
+          <option>价格从低到高</option>
+          <option>价格从高到低</option>
+          <option>销量优先</option>
+        </select>
+      </div>
+
+      <div class="prod-grid">
+        <div class="product-card">
+          <div class="product-image">
+            <div class="product-image-fallback">⏳</div>
+          </div>
+          <div class="product-info">
+            <p class="product-brand">INFINITÉ</p>
+            <h3 class="product-name">正在加载商品数据...</h3>
+            <p class="product-category">分类：--</p>
+            <p class="product-desc">请稍候，正在从接口获取新品数据。</p>
+            <div class="product-price"><span class="current-price">--</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-top">
+      <div>
+        <a href="index.html" class="logo"><span class="logo-cn">无限饰穿搭商场</span><span class="logo-en">INFINITÉ</span></a>
+        <p class="footer-desc">无限饰穿搭商场，专注于暗黑与特别美学服饰。我们相信，时尚是灵魂最真实的语言。</p>
+      </div>
+      <div>
+        <div class="footer-col-title">风格系列</div>
+        <ul class="footer-links">
+          <li><a href="categories.html?style=哥特暗黑">哥特暗黑</a></li>
+          <li><a href="categories.html?style=洛丽塔">洛丽塔</a></li>
+          <li><a href="categories.html?style=朋克锋芒">朋克锋芒</a></li>
+          <li><a href="categories.html?style=原宿风格">原宿风格</a></li>
+          <li><a href="categories.html?style=赛博朋克">赛博朋克</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">购物指南</div>
+        <ul class="footer-links">
+          <li><a href="size-guide.html">尺码参考</a></li>
+          <li><a href="shipping-info.html">配送说明</a></li>
+          <li><a href="return-policy.html">退换货政策</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">关于我们</div>
+        <ul class="footer-links">
+          <li><a href="brand-story.html">品牌故事</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 无限饰穿搭商场 INFINITÉ · 保留所有权利</span>
+      <div class="footer-payments"><span>微信支付</span><span>·</span><span>支付宝</span><span>·</span><span>银联</span></div>
+    </div>
+  </footer>
+
+  <script>
+    const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+    (function a(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a);})();
+    document.querySelectorAll('.sidebar-check').forEach(cb=>{cb.addEventListener('change',applyFilters);});
+    document.querySelectorAll('.price-input').forEach(input=>{input.addEventListener('input',applyFilters);});
+
+    // Header functionality
+    function showSearch() {
+      alert('搜索功能开发中...');
+    }
+
+    function showWishlist() {
+      alert('收藏功能开发中...');
+    }
+
+    function showCart() {
+      alert('购物车功能开发中...');
+    }
+
+    function showUserProfile() {
+      alert('个人中心功能开发中...');
+    }
+  </script>
+  <script src="frontend-functions.js"></script>
+</body>
+</html>

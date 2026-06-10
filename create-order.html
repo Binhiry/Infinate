@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>创建订单 · 无限饰穿搭商场</title>
+  <link href="https://fonts.loli.net/css2?family=Cinzel+Decorative:wght@400;700;900&family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body { background: var(--deep); color: var(--bone); font-family: 'Noto Sans SC', sans-serif; }
+    .order-wrap { max-width: 1200px; margin: 100px auto 40px; padding: 0 24px; }
+    .order-title { font-family: 'Noto Serif SC', serif; font-size: 32px; font-weight: 600; color: var(--gold); margin-bottom: 32px; letter-spacing: 0.1em; }
+    .order-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; }
+    
+    /* 左侧商品列表 */
+    .order-section { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+    .section-header { font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 600; color: var(--gold); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(201,168,76,0.2); display: flex; justify-content: space-between; align-items: center; }
+    .select-all { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--silver); cursor: pointer; }
+    .select-all input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold); }
+    
+    .cart-item { display: flex; gap: 20px; padding: 20px; background: rgba(255,255,255,0.02); border-radius: 12px; margin-bottom: 16px; }
+    .cart-item-checkbox { display: flex; align-items: center; }
+    .cart-item-checkbox input { width: 20px; height: 20px; cursor: pointer; accent-color: var(--gold); }
+    .cart-item-img { width: 100px; height: 120px; background: #18131c; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 16px; font-weight: 600; color: var(--bone); margin-bottom: 8px; }
+    .cart-item-price { font-size: 18px; color: var(--rose); font-weight: 700; margin-bottom: 12px; }
+    .cart-item-options { display: flex; gap: 12px; margin-bottom: 12px; }
+    .cart-item-select { padding: 6px 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); color: var(--bone); border-radius: 5px; font-size: 13px; outline: none; }
+    .cart-size-btn { padding: 6px 16px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); color: var(--bone); border-radius: 5px; font-size: 13px; cursor: pointer; transition: all 0.3s; }
+    .cart-size-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+    .cart-item-quantity { display: flex; align-items: center; gap: 10px; }
+    .cart-item-quantity button { width: 32px; height: 32px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); color: var(--bone); border-radius: 5px; cursor: pointer; transition: all 0.3s; }
+    .cart-item-quantity button:hover { border-color: var(--gold); color: var(--gold); }
+    .cart-item-quantity input { width: 50px; text-align: center; background: transparent; border: none; color: var(--bone); font-size: 14px; outline: none; }
+    
+    /* 右侧订单摘要 */
+    .order-summary { position: sticky; top: 20px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; }
+    .summary-row.total { font-size: 18px; font-weight: 700; color: var(--rose); margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+    
+    /* 地址表单 */
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; color: var(--silver); font-size: 13px; margin-bottom: 8px; }
+    .form-input { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: var(--bone); border-radius: 6px; font-size: 14px; outline: none; transition: border-color 0.3s; }
+    .form-input:focus { border-color: var(--gold); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    
+    /* 支付方式 */
+    .payment-options { display: flex; flex-direction: column; gap: 12px; }
+    .payment-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+    .payment-option:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+    .payment-option.active { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .payment-option input { display: none; }
+    .payment-icon { font-size: 20px; }
+    .payment-name { flex: 1; font-size: 14px; }
+    
+    /* 提交按钮 */
+    .submit-btn { width: 100%; padding: 14px 24px; background: var(--blood); color: var(--lace); border: none; border-radius: 8px; font-size: 16px; font-family: 'Noto Serif SC', serif; cursor: pointer; transition: background 0.3s; margin-top: 20px; }
+    .submit-btn:hover { background: var(--rose); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    /* 地址选择 */
+    .address-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .address-item { display: flex; gap: 12px; padding: 14px 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+    .address-item:hover { border-color: var(--gold); }
+    .address-item.active { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .address-radio { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .address-item.active .address-radio { border-color: var(--gold); }
+    .address-item.active .address-radio::after { content: ''; width: 8px; height: 8px; background: var(--gold); border-radius: 50%; }
+    .address-info { flex: 1; }
+    .address-name { font-size: 14px; font-weight: 600; color: var(--bone); margin-bottom: 4px; }
+    .address-detail { font-size: 13px; color: var(--silver); line-height: 1.6; }
+    .add-address-btn { padding: 8px 16px; border: 1px dashed rgba(255,255,255,0.3); background: transparent; color: var(--silver); border-radius: 6px; cursor: pointer; font-size: 13px; transition: all 0.3s; }
+    .add-address-btn:hover { border-color: var(--gold); color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-cn">无限饰穿搭商场</span>
+      <span class="logo-en">INFINITÉ</span>
+    </div>
+    <nav>
+      <a href="categories.html">风格系列</a>
+      <a href="brand-story.html">品牌故事</a>
+    </nav>
+    <div class="header-icons">
+      <button class="icon-btn" title="我的账户" id="header-user-avatar" onclick="window.location.href='user_center.html'">👤</button>
+      <a href="admin.html" class="icon-btn" title="管理后台" style="text-decoration: none; color: var(--silver);">⚙️</a>
+    </div>
+  </header>
+
+  <div class="order-wrap">
+    <h1 class="order-title">创建订单</h1>
+    <div class="order-layout">
+      <!-- 左侧 -->
+      <div class="order-left">
+        <!-- 商品列表 -->
+        <div class="order-section">
+          <div class="section-header">
+            <span>商品信息</span>
+            <label class="select-all">
+              <input type="checkbox" id="select-all" onchange="toggleSelectAll()" />
+              <span>全选</span>
+            </label>
+          </div>
+          <div id="cart-items"></div>
+        </div>
+        
+        <!-- 收货地址 -->
+        <div class="order-section">
+          <div class="section-header">收货地址</div>
+          <div class="address-list" id="address-list"></div>
+          <button class="add-address-btn" onclick="showAddressForm()">+ 添加新地址</button>
+          <div id="address-form" style="display:none; margin-top:16px; padding:16px; background:rgba(255,255,255,0.02); border-radius:8px;">
+            <div class="form-group">
+              <label class="form-label">收货人</label>
+              <input type="text" class="form-input" id="new-address-name" placeholder="请输入收货人姓名" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">联系电话</label>
+              <input type="tel" class="form-input" id="new-address-phone" placeholder="请输入联系电话" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">详细地址</label>
+              <textarea class="form-input form-textarea" id="new-address-detail" placeholder="请输入详细地址"></textarea>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <button class="submit-btn" style="flex:1;margin-top:0;" onclick="saveAddress()">保存地址</button>
+              <button class="submit-btn" style="flex:1;margin-top:0;background:rgba(255,255,255,0.1);" onclick="hideAddressForm()">取消</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 支付方式 -->
+        <div class="order-section">
+          <div class="section-header">支付方式</div>
+          <div class="payment-options">
+            <label class="payment-option active">
+              <input type="radio" name="payment" value="wechat" checked />
+              <span class="payment-icon">💬</span>
+              <span class="payment-name">微信支付</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="alipay" />
+              <span class="payment-icon">💳</span>
+              <span class="payment-name">支付宝</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="bank" />
+              <span class="payment-icon">🏦</span>
+              <span class="payment-name">银行卡</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 右侧订单摘要 -->
+      <div class="order-right">
+        <div class="order-section order-summary">
+          <div class="section-header">订单摘要</div>
+          <div class="summary-row">
+            <span>商品数量</span>
+            <span id="summary-count">0</span>
+          </div>
+          <div class="summary-row">
+            <span>商品总价</span>
+            <span id="summary-subtotal">¥0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>运费</span>
+            <span>¥0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>应付金额</span>
+            <span id="summary-total">¥0.00</span>
+          </div>
+          <button class="submit-btn" onclick="submitOrder()">提交订单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 尺码选择弹窗 -->
+  <div id="size-modal" style="display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;">
+    <div style="background:var(--panel);border-radius:10px;box-shadow:0 6px 32px #0006;max-width:400px;width:90vw;padding:32px 28px 20px 28px;position:relative;">
+      <button onclick="closeSizeModal()" style="position:absolute;top:10px;right:16px;background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;">×</button>
+      <h3 style="font-size:18px;font-weight:bold;margin-bottom:20px;">选择尺码</h3>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label">尺码</label>
+        <select id="size-select" class="form-input" style="width:100%;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:var(--bone);font-size:14px;outline:none;">
+          <option value="均码">均码</option>
+          <option value="S">S</option>
+          <option value="M">M</option>
+          <option value="L">L</option>
+          <option value="XL">XL</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:12px;">
+        <button onclick="closeSizeModal()" style="padding:8px 20px;background:none;border:1px solid var(--border);color:var(--bone);border-radius:4px;cursor:pointer;">取消</button>
+        <button onclick="confirmSizeChange()" style="padding:8px 20px;background:var(--rose);border:none;color:white;border-radius:4px;cursor:pointer;">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+    const USER_CART_KEY = 'infinite_user_cart';
+    const USER_PROFILE_KEY = 'infinite_user_profile';
+
+    // 页眉头像由 frontend-functions.js 的 loadHeaderAvatars() 全局接管
+    const USER_ADDRESSES_KEY = 'infinite_user_addresses';
+    
+    let cartItems = [];
+    let selectedAddress = null;
+    
+    // 价格解析函数
+    function parsePrice(price) {
+      if (typeof price === 'number') return price;
+      const text = String(price || '').trim();
+      const num = text.replace(/[¥,\s]/g, '');
+      return Number(num) || 0;
+    }
+    
+    // 初始化
+    async function init() {
+      loadCartItems();
+      await loadAddresses();
+      setupPaymentOptions();
+    }
+    
+    // 加载订单商品
+    // 优先级：立即购买(infinite_buy_now_item) > 购物车批量结算(checkout_items) > 购物车(infinite_user_cart)
+    function loadCartItems() {
+      try {
+        // 1. 立即购买：直接为该商品创建订单，不与购物车交互
+        const buyNowItemRaw = localStorage.getItem('infinite_buy_now_item');
+        if (buyNowItemRaw) {
+          const buyNowItem = JSON.parse(buyNowItemRaw);
+          if (buyNowItem && buyNowItem.id) {
+            cartItems = [buyNowItem];
+            // 不清理购物车数据；保留 buy_now 标识，仅在订单提交成功后清理
+            renderCartItems();
+            updateSummary();
+            // 顶部提示当前是"立即购买"模式
+            ensureBuyNowBanner();
+            return;
+          }
+        }
+        // 2. 购物车批量结算
+        const checkoutItems = localStorage.getItem('checkout_items');
+        if (checkoutItems) {
+          cartItems = JSON.parse(checkoutItems);
+          localStorage.removeItem('checkout_items');
+        } else {
+          // 3. 普通购物车
+          cartItems = JSON.parse(localStorage.getItem(USER_CART_KEY) || '[]');
+        }
+      } catch (e) {
+        console.error('加载订单商品失败:', e);
+        cartItems = [];
+      }
+      renderCartItems();
+      updateSummary();
+    }
+
+    // 立即购买模式提示横幅
+    function ensureBuyNowBanner() {
+      if (document.getElementById('buy-now-banner')) return;
+      const wrap = document.querySelector('.order-wrap');
+      if (!wrap) return;
+      const banner = document.createElement('div');
+      banner.id = 'buy-now-banner';
+      banner.style.cssText = 'margin-bottom:18px;padding:12px 18px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.35);border-radius:8px;color:var(--bone);font-size:14px;display:flex;justify-content:space-between;align-items:center;letter-spacing:0.05em;';
+      banner.innerHTML = '<span>⚡ <b style="color:var(--gold);">立即购买</b>模式 · 仅为此商品创建订单，不会修改购物车</span><a href="javascript:history.back()" style="color:var(--silver);text-decoration:none;font-size:12px;padding:4px 10px;border:1px solid rgba(255,255,255,0.15);border-radius:4px;">← 返回商品</a>';
+      wrap.insertBefore(banner, wrap.firstChild.nextSibling);
+    }
+    
+    // 渲染购物车商品
+    function renderCartItems() {
+      const container = document.getElementById('cart-items');
+      if (!cartItems.length) {
+        container.innerHTML = '<p style="color:var(--silver);padding:20px;text-align:center;">购物车为空</p>';
+        return;
+      }
+
+      container.innerHTML = cartItems.map((item, index) => {
+        const price = parsePrice(item.price);
+        return `
+        <div class="cart-item" data-index="${index}">
+          <div class="cart-item-checkbox">
+            <input type="checkbox" class="item-checkbox" data-index="${index}" onchange="updateSummary()" checked />
+          </div>
+          <div class="cart-item-img">
+            <img src="${item.img || 'pic/1.jpg'}" alt="${item.title}" />
+          </div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.title}</div>
+            <div class="cart-item-price">¥${price.toFixed(2)}</div>
+            <div class="cart-item-options">
+              <button class="cart-size-btn" onclick="openSizeModal(${index})">${item.size || '选择尺码'}</button>
+            </div>
+            <div class="cart-item-quantity">
+              <button onclick="updateQuantity(${index}, -1)">-</button>
+              <input type="number" value="${item.quantity || 1}" min="1" onchange="updateQuantityInput(${index}, this.value)" />
+              <button onclick="updateQuantity(${index}, 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+    
+    // 更新商品数量
+    function updateQuantity(index, delta) {
+      const item = cartItems[index];
+      const newQuantity = Math.max(1, (item.quantity || 1) + delta);
+      item.quantity = newQuantity;
+      saveCart();
+      renderCartItems();
+      updateSummary();
+    }
+
+    // 手动输入商品数量
+    function updateQuantityInput(index, value) {
+      const item = cartItems[index];
+      const newQuantity = Math.max(1, parseInt(value) || 1);
+      item.quantity = newQuantity;
+      saveCart();
+      updateSummary();
+    }
+    
+    // 更新商品尺码
+    function updateItemSize(index, size) {
+      cartItems[index].size = size;
+      saveCart();
+    }
+
+    // 全选/取消全选
+    function toggleSelectAll() {
+      const selectAll = document.getElementById('select-all');
+      const checkboxes = document.querySelectorAll('.item-checkbox');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAll.checked;
+      });
+      updateSummary();
+    }
+
+    // 获取选中的商品
+    function getSelectedItems() {
+      const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+      const selectedIndices = Array.from(checkboxes).map(cb => parseInt(cb.dataset.index));
+      return cartItems.filter((_, index) => selectedIndices.includes(index));
+    }
+
+    // 打开尺码选择弹窗
+    function openSizeModal(index) {
+      const item = cartItems[index];
+      if (!item) return;
+
+      // 判断是否为配饰商品
+      if (item.style === '配饰' || item.category === '配饰') {
+        alert('配饰商品无法更改尺码');
+        return;
+      }
+
+      const modal = document.getElementById('size-modal');
+      const sizeSelect = document.getElementById('size-select');
+      if (!modal || !sizeSelect) return;
+
+      // 设置当前选中的尺码
+      sizeSelect.value = item.size || '均码';
+
+      // 保存当前索引
+      modal.dataset.index = index;
+
+      // 显示弹窗
+      modal.style.display = 'flex';
+    }
+
+    // 关闭尺码选择弹窗
+    function closeSizeModal() {
+      const modal = document.getElementById('size-modal');
+      if (modal) {
+        modal.style.display = 'none';
+      }
+    }
+
+    // 确认选择尺码
+    function confirmSizeChange() {
+      const modal = document.getElementById('size-modal');
+      const sizeSelect = document.getElementById('size-select');
+      if (!modal || !sizeSelect) return;
+
+      const index = parseInt(modal.dataset.index);
+      if (isNaN(index)) return;
+
+      const newSize = sizeSelect.value;
+      cartItems[index].size = newSize;
+      saveCart();
+      renderCartItems();
+      closeSizeModal();
+    }
+    
+    // 更新商品样式
+    function updateItemStyle(index, style) {
+      cartItems[index].style = style;
+      saveCart();
+    }
+    
+    // 保存购物车
+    function saveCart() {
+      localStorage.setItem(USER_CART_KEY, JSON.stringify(cartItems));
+    }
+    
+    // 更新订单摘要
+    function updateSummary() {
+      const selectedItems = getSelectedItems();
+      const count = selectedItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
+      const subtotal = selectedItems.reduce((sum, item) => sum + parsePrice(item.price) * (item.quantity || 1), 0);
+
+      document.getElementById('summary-count').textContent = count;
+      document.getElementById('summary-subtotal').textContent = '¥' + subtotal.toFixed(2);
+      document.getElementById('summary-total').textContent = '¥' + subtotal.toFixed(2);
+    }
+    
+    // 加载地址列表
+    async function loadAddresses() {
+      let addresses = [];
+      try {
+        // 从后端API获取用户信息
+        const profile = JSON.parse(localStorage.getItem(USER_PROFILE_KEY) || '{}');
+        if (profile.username) {
+          const response = await fetch(`${API_BASE}/users?username=${encodeURIComponent(profile.username)}`);
+          const result = await response.json();
+          if (result.success && result.data && result.data.length > 0) {
+            const user = result.data[0];
+            if (user.address) {
+              addresses.push({
+                name: user.username || '用户',
+                phone: user.phone || '',
+                detail: user.address
+              });
+            }
+          }
+        }
+      } catch (e) {
+        console.error('从后端获取地址失败:', e);
+      }
+
+      // 如果没有从后端获取到地址，从localStorage获取
+      if (!addresses.length) {
+        try {
+          addresses = JSON.parse(localStorage.getItem(USER_ADDRESSES_KEY) || '[]');
+        } catch (e) {
+          addresses = [];
+        }
+
+        // 如果localStorage也没有地址，从用户资料中获取
+        if (!addresses.length) {
+          try {
+            const profile = JSON.parse(localStorage.getItem(USER_PROFILE_KEY) || '{}');
+            if (profile.username || profile.phone) {
+              addresses.push({
+                name: profile.username || '用户',
+                phone: profile.phone || '',
+                detail: profile.address || '请填写详细地址'
+              });
+            }
+          } catch (e) {}
+        }
+      }
+
+      renderAddresses(addresses);
+    }
+    
+    // 渲染地址列表
+    function renderAddresses(addresses) {
+      const container = document.getElementById('address-list');
+      if (!addresses.length) {
+        container.innerHTML = '<p style="color:var(--silver);padding:12px;">暂无收货地址，请添加</p>';
+        return;
+      }
+      
+      container.innerHTML = addresses.map((addr, index) => `
+        <div class="address-item ${index === 0 ? 'active' : ''}" onclick="selectAddress(${index})">
+          <div class="address-radio"></div>
+          <div class="address-info">
+            <div class="address-name">${addr.name} ${addr.phone}</div>
+            <div class="address-detail">${addr.detail}</div>
+          </div>
+        </div>
+      `).join('');
+      
+      if (addresses.length > 0) {
+        selectedAddress = addresses[0];
+      }
+    }
+    
+    // 选择地址
+    function selectAddress(index) {
+      const items = document.querySelectorAll('.address-item');
+      items.forEach((item, i) => {
+        item.classList.toggle('active', i === index);
+      });
+      
+      let addresses = [];
+      try {
+        addresses = JSON.parse(localStorage.getItem(USER_ADDRESSES_KEY) || '[]');
+      } catch (e) {}
+      
+      if (addresses[index]) {
+        selectedAddress = addresses[index];
+      }
+    }
+    
+    // 显示地址表单
+    function showAddressForm() {
+      document.getElementById('address-form').style.display = 'block';
+    }
+    
+    // 隐藏地址表单
+    function hideAddressForm() {
+      document.getElementById('address-form').style.display = 'none';
+      document.getElementById('new-address-name').value = '';
+      document.getElementById('new-address-phone').value = '';
+      document.getElementById('new-address-detail').value = '';
+    }
+    
+    // 保存地址
+    function saveAddress() {
+      const name = document.getElementById('new-address-name').value.trim();
+      const phone = document.getElementById('new-address-phone').value.trim();
+      const detail = document.getElementById('new-address-detail').value.trim();
+      
+      if (!name || !phone || !detail) {
+        alert('请填写完整的地址信息');
+        return;
+      }
+      
+      let addresses = [];
+      try {
+        addresses = JSON.parse(localStorage.getItem(USER_ADDRESSES_KEY) || '[]');
+      } catch (e) {
+        addresses = [];
+      }
+      
+      addresses.push({ name, phone, detail });
+      localStorage.setItem(USER_ADDRESSES_KEY, JSON.stringify(addresses));
+      
+      hideAddressForm();
+      loadAddresses();
+    }
+    
+    // 设置支付方式选项
+    function setupPaymentOptions() {
+      const options = document.querySelectorAll('.payment-option');
+      options.forEach(option => {
+        option.addEventListener('click', () => {
+          options.forEach(opt => opt.classList.remove('active'));
+          option.classList.add('active');
+          option.querySelector('input').checked = true;
+        });
+      });
+    }
+    
+    // 提交订单
+    async function submitOrder() {
+      console.log('开始提交订单');
+      console.log('购物车商品数量:', cartItems.length);
+      console.log('选择的地址:', selectedAddress);
+
+      const selectedItems = getSelectedItems();
+
+      if (!selectedItems.length) {
+        alert('请选择至少一件商品');
+        return;
+      }
+
+      if (!selectedAddress) {
+        alert('请选择收货地址');
+        return;
+      }
+
+      const paymentMethodElement = document.querySelector('input[name="payment"]:checked');
+      if (!paymentMethodElement) {
+        alert('请选择支付方式');
+        return;
+      }
+      const paymentMethod = paymentMethodElement.value;
+      const totalAmount = selectedItems.reduce((sum, item) => sum + (parsePrice(item.price) * (item.quantity || 1)), 0);
+      const orderNumber = `INF-${Date.now()}`;
+
+      console.log('支付方式:', paymentMethod);
+      console.log('订单金额:', totalAmount);
+      console.log('选中商品:', selectedItems);
+
+      // 显示确认弹窗
+      const confirmMessage = `订单确认\n\n订单号：${orderNumber}\n收货地址：${selectedAddress.detail}\n联系电话：${selectedAddress.phone}\n支付方式：${paymentMethod === 'wechat' ? '微信支付' : '支付宝'}\n订单金额：¥${totalAmount.toFixed(2)}\n\n确认提交订单？`;
+
+      if (!confirm(confirmMessage)) {
+        return;
+      }
+
+      // 获取用户信息
+      let profile = {};
+      let userId = null;
+      let userName = '用户';
+      try {
+        profile = JSON.parse(localStorage.getItem(USER_PROFILE_KEY) || '{}');
+        if (profile.username) {
+          // 从后端API获取真实用户ID
+          const response = await fetch(`${API_BASE}/users?username=${encodeURIComponent(profile.username)}`);
+          const result = await response.json();
+          if (result.success && result.data && result.data.length > 0) {
+            const user = result.data.find(u => u.username === profile.username) || result.data[0];
+            // 兼容多种主键字段名（id / user_id / USER_ID）
+            userId = user.user_id || user.id || user.USER_ID;
+            userName = user.username || profile.username;
+            console.log('从API获取到用户ID:', userId, '用户名:', userName);
+          } else {
+            userId = null;
+            userName = profile.username;
+          }
+        }
+      } catch (e) {
+        console.error('获取用户信息失败:', e);
+        userId = null;
+        userName = profile.username || '用户';
+      }
+
+      if (!userId) {
+        // 静默跳转到登录页，不弹 alert 打扰用户
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // 提交订单主记录
+      const orderPayload = {
+        order_number: orderNumber,
+        user_id: userId,
+        username: userName,
+        contact: selectedAddress.phone,
+        address: selectedAddress.detail,
+        total_amount: totalAmount,
+        status: 'pending',
+        payment_method: paymentMethod,
+        product_info: selectedItems.map(item => `${item.title} x${item.quantity}`).join(', ')
+      };
+
+      console.log('订单数据:', orderPayload);
+
+      // 提交到后端数据库
+      try {
+        // 先创建订单
+        const orderRes = await fetch(`${API_BASE}/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload)
+        });
+        const orderResult = await orderRes.json();
+
+        console.log('订单创建响应:', orderResult);
+
+        if (!orderResult.success) {
+          alert('订单创建失败：' + (orderResult.error || '未知错误'));
+          return;
+        }
+
+        const orderId = orderResult.id;
+
+        // 为每个商品创建订单项记录
+        for (const item of selectedItems) {
+          const itemPayload = {
+            order_id: orderId,
+            order_number: orderNumber,
+            product_id: item.id,
+            product_name: item.title,
+            product_size: item.size || '均码',
+            product_style: item.style || '默认款',
+            quantity: item.quantity || 1,
+            price: parsePrice(item.price)
+          };
+
+          const itemRes = await fetch(`${API_BASE}/order-items`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(itemPayload)
+          });
+
+          const itemResult = await itemRes.json();
+          if (!itemResult.success) {
+            console.error('订单项创建失败:', itemResult);
+          }
+        }
+
+        // 立即购买模式：不修改购物车；普通模式：从购物车中移除已下单的商品
+        const isBuyNow = !!(selectedItems[0] && selectedItems[0].buy_now);
+        if (!isBuyNow) {
+          const remainingItems = cartItems.filter((item, index) => {
+            const checkbox = document.querySelector(`.item-checkbox[data-index="${index}"]`);
+            return !checkbox || !checkbox.checked;
+          });
+          localStorage.setItem(USER_CART_KEY, JSON.stringify(remainingItems));
+        } else {
+          // 立即购买订单创建成功，清除 buy_now 标记
+          localStorage.removeItem('infinite_buy_now_item');
+        }
+
+        alert(isBuyNow ? '订单创建成功！已为当前用户生成此商品的订单' : '订单创建成功！');
+        window.location.href = 'user_center.html#orders';
+      } catch (error) {
+        console.error('订单创建失败:', error);
+        alert('订单创建失败，请检查网络连接');
+      }
+    }
+    
+    // 页面加载完成后初始化
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-cn">无限饰穿搭商场</span>
+          <span class="logo-en">INFINITÉ</span>
+        </div>
+        <p class="footer-desc">
+          无限饰穿搭商场，专注于暗黑与特别美学服饰。<br/>
+          我们相信，时尚是灵魂最真实的语言。
+        </p>
+      </div>
+      <div>
+        <div class="footer-col-title">风格系列</div>
+        <ul class="footer-links">
+          <li><a href="categories.html?style=哥特暗黑">哥特暗黑</a></li>
+          <li><a href="categories.html?style=洛丽塔">洛丽塔</a></li>
+          <li><a href="categories.html?style=朋克锋芒">朋克锋芒</a></li>
+          <li><a href="categories.html?style=原宿风格">原宿风格</a></li>
+          <li><a href="categories.html?style=赛博朋克">赛博朋克</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">购物指南</div>
+        <ul class="footer-links">
+          <li><a href="size-guide.html">尺码参考</a></li>
+          <li><a href="shipping-info.html">配送说明</a></li>
+          <li><a href="return-policy.html">退换货政策</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">关于我们</div>
+        <ul class="footer-links">
+          <li><a href="brand-story.html">品牌故事</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 无限饰穿搭商场 INFINITÉ · 保留所有权利</span>
+      <div class="footer-payments">
+        <span>微信支付</span>
+        <span>·</span>
+        <span>支付宝</span>
+        <span>·</span>
+        <span>银联</span>
+      </div>
+    </div>
+  </footer>
+  <script src="frontend-functions.js"></script>
+</body>
+</html>

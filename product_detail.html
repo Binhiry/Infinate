@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>商品详情 · INFINITÉ</title>
+  <link href="https://fonts.loli.net/css2?family=Cinzel+Decorative:wght@400;700;900&family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    body { background: var(--deep); color: var(--bone); font-family: 'Noto Sans SC', sans-serif; }
+    .detail-main { max-width: 1100px; margin: 100px auto 40px; display: flex; gap: 48px; align-items: flex-start; position: relative; }
+    .detail-img { width: 420px; height: 520px; background: linear-gradient(145deg, #18131c, #1a1520); border-radius: 18px; box-shadow: 0 4px 32px rgba(0,0,0,0.12), 0 0 60px rgba(201,168,76,0.05); display: flex; align-items: center; justify-content: center; overflow: hidden; transition: all 0.4s; position: relative; }
+    .detail-img::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(201,168,76,0.1), transparent); opacity: 0; transition: opacity 0.4s; }
+    .detail-img:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 8px 40px rgba(201,168,76,0.15); }
+    .detail-img:hover::before { opacity: 1; }
+    .detail-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+    .detail-img:hover img { transform: scale(1.1); }
+    .detail-info { flex: 1; background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border-radius: 18px; box-shadow: 0 2px 16px rgba(0,0,0,0.09), 0 0 40px rgba(201,168,76,0.03); padding: 36px 32px 28px 32px; position: relative; overflow: hidden; }
+    .detail-info::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3; }
+    .detail-breadcrumb { font-size: 13px; color: var(--silver); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .detail-breadcrumb .separator { color: var(--gold); opacity: 0.5; }
+    .detail-breadcrumb span { transition: color 0.3s; cursor: pointer; }
+    .detail-breadcrumb span:hover { color: var(--gold); }
+    .detail-brand { font-size: 15px; color: var(--silver); margin-bottom: 8px; transition: color 0.3s; font-weight: 500; letter-spacing: 0.05em; }
+    .detail-brand:hover { color: var(--gold); }
+    .detail-title { font-family: 'Noto Serif SC', serif; font-size: 28px; font-weight: 600; color: var(--bone); margin-bottom: 12px; line-height: 1.3; }
+    .detail-rating { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 14px; color: var(--silver); }
+    .detail-rating .stars { color: var(--gold); font-size: 16px; letter-spacing: 2px; }
+    .detail-rating .separator { color: rgba(255,255,255,0.2); }
+    .detail-rating .rating-count, .detail-rating .sold-count { transition: color 0.3s; cursor: pointer; }
+    .detail-rating .rating-count:hover, .detail-rating .sold-count:hover { color: var(--gold); }
+    .detail-price-section { background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.15); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+    .detail-price-section .price-label { font-size: 12px; color: var(--silver); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+    .detail-price-section .price-value { font-size: 32px; color: var(--rose); font-weight: 700; font-family: 'Cormorant Garamond', serif; margin-bottom: 6px; }
+    .detail-price-section .price-info { font-size: 13px; color: var(--silver); }
+    .detail-style { font-size: 14px; color: var(--silver); margin-bottom: 16px; padding: 12px 16px; background: rgba(255,255,255,0.02); border-radius: 8px; border-left: 3px solid var(--gold); }
+    .detail-sizes { margin-bottom: 20px; }
+    .detail-sizes .size-label { font-size: 14px; color: var(--bone); margin-bottom: 10px; display: flex; align-items: center; gap: 4px; font-weight: 500; }
+    .detail-sizes .size-label .required { color: var(--rose); }
+    .detail-sizes .size-options { display: flex; gap: 10px; flex-wrap: wrap; }
+    .detail-sizes .size-btn { padding: 10px 24px; border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.02); color: var(--silver); border-radius: 6px; cursor: pointer; transition: all 0.3s; font-size: 14px; font-weight: 500; position: relative; overflow: hidden; }
+    .detail-sizes .size-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.2), transparent); transition: left 0.5s; }
+    .detail-sizes .size-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); transform: translateY(-2px); }
+    .detail-sizes .size-btn:hover::before { left: 100%; }
+    .detail-sizes .size-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.15); box-shadow: 0 2px 12px rgba(201,168,76,0.4); }
+    .detail-sizes .size-guide { margin-top: 8px; }
+    .detail-sizes .size-guide a { font-size: 13px; color: var(--gold); text-decoration: none; transition: color 0.3s; }
+    .detail-sizes .size-guide a:hover { color: var(--rose); text-decoration: underline; }
+    .detail-availability { margin-bottom: 20px; padding: 16px 20px; background: rgba(76,175,80,0.08); border: 1px solid rgba(76,175,80,0.2); border-radius: 8px; }
+    .detail-availability .availability-label { font-size: 12px; color: var(--silver); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+    .detail-availability .availability-value { font-size: 15px; color: #4caf50; font-weight: 600; margin-bottom: 4px; }
+    .detail-availability .delivery-info { font-size: 13px; color: var(--silver); }
+    .detail-actions { display: flex; gap: 16px; margin-bottom: 24px; }
+    .detail-actions button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; border: none; border-radius: 8px; padding: 16px 32px; font-size: 16px; font-family: 'Noto Serif SC', serif; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+    .detail-actions button::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.5s; }
+    .detail-actions .btn-icon { font-size: 18px; }
+    .detail-actions .btn-cart { background: linear-gradient(135deg, var(--blood), #6a1212); color: var(--lace); box-shadow: 0 4px 16px rgba(139,26,26,0.3); }
+    .detail-actions .btn-cart:hover { background: linear-gradient(135deg, var(--rose), #a03045); transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,64,90,0.4); }
+    .detail-actions .btn-cart:hover::before { left: 100%; }
+    .detail-actions .btn-buy { background: linear-gradient(135deg, var(--gold), #a0883c); color: var(--deep); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+    .detail-actions .btn-buy:hover { background: linear-gradient(135deg, #d4b860, #c9a84c); transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,168,76,0.4); }
+    .detail-actions .btn-buy:hover::before { left: 100%; }
+    .detail-actions .btn-favorite { background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,168,76,0.1)); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+    .detail-actions .btn-favorite:hover { background: linear-gradient(135deg, rgba(201,168,76,0.3), rgba(201,168,76,0.2)); border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+    .detail-actions .btn-favorite:hover::before { left: 100%; }
+    .detail-guarantees { display: flex; gap: 24px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .detail-guarantees .guarantee-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--silver); }
+    .detail-guarantees .guarantee-icon { color: #4caf50; font-weight: bold; }
+    .detail-desc { margin: 0; font-size: 15px; color: var(--bone); line-height: 2; background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border-radius: 18px; padding: 28px 32px; white-space: pre-wrap; border: 1px solid rgba(201,168,76,0.08); transition: all 0.3s; }
+    .detail-desc:hover { box-shadow: 0 4px 20px rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.2); }
+    .detail-desc-card { margin-top: 32px; max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .section-title { font-family: 'Noto Serif SC', serif; color: var(--gold); font-size: 19px; margin: 48px 0 18px 0; text-shadow: 0 2px 10px rgba(201,168,76,0.3); transition: all 0.3s; }
+    .section-title:hover { text-shadow: 0 2px 20px rgba(201,168,76,0.6); transform: translateX(5px); }
+    .comments-list { margin-bottom: 32px; }
+    .comment-item { background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border-radius: 8px; padding: 16px 22px; margin-bottom: 14px; border: 1px solid rgba(201,168,76,0.08); transition: all 0.3s; position: relative; overflow: hidden; }
+    .comment-item::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.05), transparent); transition: left 0.5s; }
+    .comment-item:hover { transform: translateX(5px); border-color: rgba(201,168,76,0.2); box-shadow: 0 4px 15px rgba(201,168,76,0.1); }
+    .comment-item:hover::before { left: 100%; }
+    .comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .comment-user { color: var(--rose); font-size: 14px; font-weight: 600; transition: color 0.3s; }
+    .comment-user:hover { color: var(--gold); }
+    .comment-date { color: var(--muted); font-size: 12px; }
+    .comment-content { color: var(--bone); font-size: 15px; margin-bottom: 6px; line-height: 1.6; }
+    .comment-rating { color: var(--gold); font-size: 14px; letter-spacing: 2px; }
+    .comment-rating .gray { color: rgba(255,255,255,0.2); }
+    .comment-summary { display: flex; gap: 24px; padding: 16px 20px; background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.02)); border-radius: 10px; margin-bottom: 18px; border: 1px solid rgba(201,168,76,0.15); align-items: center; }
+    .comment-summary-item { text-align: center; }
+    .comment-summary-num { font-size: 28px; font-weight: 700; color: var(--rose); font-family: 'Cormorant Garamond', serif; }
+    .comment-summary-label { font-size: 12px; color: var(--silver); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+    .comment-summary-stars { color: var(--gold); font-size: 18px; letter-spacing: 2px; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 22px; }
+    .related-card { background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08), 0 0 30px rgba(201,168,76,0.03); padding: 14px; text-align: left; cursor:pointer; transition: all 0.4s; position: relative; overflow: hidden; border: 1px solid rgba(201,168,76,0.08); }
+    .related-card::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.1), transparent); transition: left 0.5s; }
+    .related-card:hover { box-shadow: 0 8px 30px rgba(201,168,76,0.2); transform: translateY(-5px) scale(1.03); border-color: rgba(201,168,76,0.3); }
+    .related-card:hover::before { left: 100%; }
+    .related-img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; background:#18131c; transition: transform 0.4s; }
+    .related-card:hover .related-img { transform: scale(1.1); }
+    .related-brand { color: var(--gold); font-size: 12px; letter-spacing: .1em; margin-bottom: 4px; transition: color 0.3s; }
+    .related-card:hover .related-brand { color: var(--rose); }
+    .related-title { font-size: 14px; color: var(--bone); margin-bottom: 4px; line-height: 1.45; transition: color 0.3s; }
+    .related-card:hover .related-title { color: var(--gold); }
+    .related-category { color: var(--silver); font-size: 12px; margin-bottom: 4px; }
+    .related-desc { color: var(--silver); font-size: 12px; opacity: .8; line-height: 1.5; margin-bottom: 8px; min-height: 34px; }
+    .related-price { color: var(--rose); font-size: 24px; font-weight: 700; font-family: 'Cormorant Garamond', serif; transition: all 0.3s; }
+    .related-card:hover .related-price { transform: scale(1.1); text-shadow: 0 2px 10px rgba(201,64,90,0.5); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-cn">无限饰穿搭商场</span>
+      <span class="logo-en">INFINITÉ</span>
+    </div>
+    <nav>
+      <a href="categories.html">风格系列</a>
+      <a href="brand-story.html">品牌故事</a>
+    </nav>
+    <div class="header-icons">
+      <a href="user_center.html" class="header-avatar-link" id="header-user-avatar" title="我的账户"><span class="user-avatar-header">👤</span></a>
+    </div>
+  </header>
+  <div class="detail-main">
+    <div class="detail-img" id="detail-img"><img src="" alt="商品图片"></div>
+    <div class="detail-info">
+      <div class="detail-breadcrumb">
+        <span onclick="window.location.href='index.html'">首页</span>
+        <span class="separator">›</span>
+        <span id="detail-breadcrumb-cat" onclick="window.location.href='categories.html'" style="cursor:pointer;">风格系列</span>
+        <span class="separator">›</span>
+        <span id="detail-brand-breadcrumb"></span>
+      </div>
+      <div class="detail-brand" id="detail-brand"></div>
+      <div class="detail-title" id="detail-title">加载中...</div>
+      <div class="detail-rating" id="detail-rating">
+        <div class="stars" id="detail-stars">★★★★★</div>
+        <span class="rating-count" id="detail-rating-count">(0 评价)</span>
+        <span class="separator">|</span>
+        <span class="sold-count" id="detail-sold-count">已售 0 件</span>
+        <span class="separator">|</span>
+        <span id="detail-status-tag"></span>
+      </div>
+      <div class="detail-price-section">
+        <div class="price-label">价格</div>
+        <div class="price-value" id="detail-price">¥ --</div>
+        <div class="price-info" id="detail-price-info">含税 · 免运费</div>
+      </div>
+      <div class="detail-style" id="detail-style"></div>
+      <div class="detail-sizes">
+        <div class="size-label">
+          <span>尺码</span>
+          <span class="required">*</span>
+        </div>
+        <div class="size-options" id="detail-size"></div>
+        <div class="size-guide">
+          <a href="size-guide.html">尺码指南</a>
+        </div>
+      </div>
+      <div class="detail-availability" id="detail-availability">
+        <div class="availability-label">库存状态</div>
+        <div class="availability-value" id="detail-availability-value">查询中...</div>
+        <div class="delivery-info" id="detail-delivery-info">预计 2-3 个工作日内送达</div>
+      </div>
+      <div class="detail-quantity" style="margin-bottom: 20px;">
+        <div class="size-label"><span>数量</span></div>
+        <div style="display:inline-flex;align-items:center;gap:0;border:2px solid rgba(255,255,255,0.15);border-radius:6px;overflow:hidden;">
+          <button id="qty-minus" type="button" style="background:rgba(255,255,255,0.04);border:none;color:var(--bone);width:40px;height:40px;font-size:18px;cursor:pointer;">−</button>
+          <input id="qty-input" type="number" value="1" min="1" max="999" style="width:60px;height:40px;text-align:center;background:rgba(255,255,255,0.04);border:none;border-left:1px solid rgba(255,255,255,0.15);border-right:1px solid rgba(255,255,255,0.15);color:var(--bone);outline:none;font-size:15px;" />
+          <button id="qty-plus" type="button" style="background:rgba(255,255,255,0.04);border:none;color:var(--bone);width:40px;height:40px;font-size:18px;cursor:pointer;">+</button>
+        </div>
+        <span id="qty-stock-tip" style="margin-left:12px;font-size:13px;color:var(--silver);"></span>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-buy" id="btn-buy">
+          <span>立即购买</span>
+        </button>
+        <button class="btn-cart" id="btn-cart">
+          <span>加入购物车</span>
+        </button>
+        <button class="btn-favorite" id="btn-favorite">
+          <span id="btn-favorite-text">收藏</span>
+        </button>
+      </div>
+      <div class="detail-guarantees">
+        <div class="guarantee-item">
+          <span class="guarantee-icon">✓</span>
+          <span>正品保证</span>
+        </div>
+        <div class="guarantee-item">
+          <span class="guarantee-icon">✓</span>
+          <span>7天无理由退换</span>
+        </div>
+        <div class="guarantee-item">
+          <span class="guarantee-icon">✓</span>
+          <span>全国包邮</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="detail-desc-card">
+    <div class="detail-desc" id="detail-desc"></div>
+  </div>
+  <div class="section-title">&nbsp;&nbsp;&nbsp;商品评论</div>
+  <div class="comments-list" id="comments-list"></div>
+  <div class="section-title">&nbsp;&nbsp;&nbsp;相关推荐</div>
+  <div class="related-grid" id="related-grid"></div>
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+
+    // 页眉头像由 frontend-functions.js 的 loadHeaderAvatars() 全局接管
+
+    function normalizeImageUrl(rawUrl, productId = null) {
+      // 如果提供了商品ID，优先使用商品ID构建图片路径
+      if (productId !== null && productId !== undefined && productId !== '') {
+        const id = Number(productId);
+        if (!isNaN(id) && id > 0) {
+          return `pic/${id}.jpg`;
+        }
+      }
+
+      const source = String(rawUrl || '').trim();
+      if (!source) return '';
+      if (/^(https?:|data:|blob:)/i.test(source)) return source;
+
+      let path = source.replace(/\\/g, '/');
+      if (path.startsWith('/')) path = path.slice(1);
+
+      const picIndex = path.indexOf('pic/');
+      if (picIndex >= 0) return path.slice(picIndex);
+
+      if (/^[^/]+\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(path)) {
+        return `pic/${path}`;
+      }
+
+      return path;
+    }
+    // 兼容 ?id= 与 ?product_id= 两种参数
+    function getProductId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('id') || params.get('product_id');
+    }
+    // 登录检测（profile / role 多个 key 兜底）
+    function isLoggedIn() {
+      try {
+        if (localStorage.getItem('role')) return true;
+        const profile = JSON.parse(localStorage.getItem('infinite_user_profile') || '{}');
+        if (profile && (profile.user_id || profile.id)) return true;
+      } catch (e) {}
+      return false;
+    }
+    function showLoginModal() {
+      // 静默跳转到登录页，不弹模态框打扰用户
+      window.location.href = 'login.html';
+    }
+    // 跳转个人中心tab
+    function gotoUserCenter(tab) {
+      window.location.href = 'user_center.html#' + tab;
+    }
+    // 商品详情API加载
+    async function loadProductDetail() {
+      const id = getProductId();
+      if (!id) {
+        document.querySelector('.detail-main').innerHTML = '<div style="padding:80px;text-align:center;color:var(--rose);">缺少商品 ID，请从首页/分类页进入。</div>';
+        return;
+      }
+      let res, data;
+      try {
+        res = await fetch(`${API_BASE}/products/${id}`);
+        data = await res.json();
+      } catch (e) {
+        document.querySelector('.detail-main').innerHTML = '<div style="padding:80px;text-align:center;color:var(--rose);">商品加载失败：' + e.message + '</div>';
+        return;
+      }
+      if (!data.success || !data.data) {
+        document.querySelector('.detail-main').innerHTML = '<div style="padding:80px;text-align:center;color:var(--rose);">商品不存在 (id=' + id + ')</div>';
+        return;
+      }
+      const p = data.data;
+      // 全局保存供收藏/购物车使用
+      window.__CURRENT_PRODUCT__ = p;
+      // 主图
+      const detailImage = normalizeImageUrl(p.image_url, p.id);
+      document.getElementById('detail-img').innerHTML = `<img src="${detailImage}" alt="${escapeHtml(p.name || '')}" onerror="this.onerror=null;this.parentElement.innerHTML='<div style=\\'font-size:120px;\\'>🖤</div>';" />`;
+      // 面包屑 + 品牌
+      const breadcrumbCat = document.getElementById('detail-breadcrumb-cat');
+      if (breadcrumbCat) breadcrumbCat.textContent = p.category || p.style || '风格系列';
+      document.getElementById('detail-brand').textContent = p.brand || 'INFINITÉ';
+      document.getElementById('detail-brand-breadcrumb').textContent = p.brand || 'INFINITÉ';
+      // 标题
+      document.title = (p.name || '商品详情') + ' · INFINITÉ';
+      document.getElementById('detail-title').textContent = p.name || '未命名商品';
+      // 价格（支持原价划线）
+      const priceEl = document.getElementById('detail-price');
+      if (p.formatted_original_price) {
+        priceEl.innerHTML = `${escapeHtml(p.formatted_price || ('¥ ' + Number(p.price || 0).toFixed(2)))}<span style="text-decoration:line-through;color:var(--silver);font-size:18px;margin-left:14px;font-weight:400;">${escapeHtml(p.formatted_original_price)}</span>`;
+      } else {
+        priceEl.textContent = p.formatted_price || ('¥ ' + Number(p.price || 0).toFixed(2));
+      }
+      // 风格/分类/品牌 摘要
+      const styleBits = [];
+      if (p.style) styleBits.push('风格：' + p.style);
+      if (p.category && p.category !== p.style) styleBits.push('分类：' + p.category);
+      if (p.brand) styleBits.push('品牌：' + p.brand);
+      const styleEl = document.getElementById('detail-style');
+      styleEl.textContent = styleBits.join(' · ');
+      styleEl.style.display = styleBits.length ? '' : 'none';
+      // 状态标签
+      const statusEl = document.getElementById('detail-status-tag');
+      if (statusEl) {
+        if (p.status === 'inactive') {
+          statusEl.innerHTML = '<span style="display:inline-block;padding:2px 10px;background:rgba(139,26,26,0.2);color:var(--rose);font-size:12px;border-radius:10px;border:1px solid rgba(139,26,26,0.4);">已下架</span>';
+        } else {
+          statusEl.innerHTML = '<span style="display:inline-block;padding:2px 10px;background:rgba(76,175,80,0.15);color:#4caf50;font-size:12px;border-radius:10px;border:1px solid rgba(76,175,80,0.3);">在售</span>';
+        }
+      }
+      // 尺码
+      const isAccessory = (p.style && p.style.includes('配饰')) || (p.category && p.category.includes('配饰'));
+      const sizes = isAccessory ? ['均码'] : ['S', 'M', 'L', 'XL'];
+      const sizeSel = document.getElementById('detail-size');
+      sizeSel.innerHTML = sizes.map((s, idx) => `<button type="button" class="size-btn ${idx === 0 ? 'active' : ''}" data-size="${s}">${s}</button>`).join('');
+      // 尺码按钮点击事件
+      sizeSel.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sizeSel.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+      // 库存与按钮状态
+      const stock = Number(p.stock) || 0;
+      const avEl = document.getElementById('detail-availability');
+      const avValEl = document.getElementById('detail-availability-value');
+      const tipEl = document.getElementById('qty-stock-tip');
+      const btnCart = document.getElementById('btn-cart');
+      const btnBuy = document.getElementById('btn-buy');
+      if (p.status === 'inactive') {
+        avEl.style.background = 'rgba(139,26,26,0.08)';
+        avEl.style.borderColor = 'rgba(139,26,26,0.2)';
+        avValEl.textContent = '已下架';
+        avValEl.style.color = 'var(--rose)';
+        tipEl.textContent = '该商品已下架';
+        if (btnCart) { btnCart.disabled = true; btnCart.style.opacity = '0.5'; btnCart.style.cursor = 'not-allowed'; }
+        if (btnBuy) { btnBuy.disabled = true; btnBuy.style.opacity = '0.5'; btnBuy.style.cursor = 'not-allowed'; }
+      } else if (stock <= 0) {
+        avEl.style.background = 'rgba(139,26,26,0.08)';
+        avEl.style.borderColor = 'rgba(139,26,26,0.2)';
+        avValEl.textContent = '缺货';
+        avValEl.style.color = 'var(--rose)';
+        tipEl.textContent = '暂时缺货';
+        if (btnCart) { btnCart.disabled = true; btnCart.style.opacity = '0.5'; btnCart.style.cursor = 'not-allowed'; }
+        if (btnBuy) { btnBuy.disabled = true; btnBuy.style.opacity = '0.5'; btnBuy.style.cursor = 'not-allowed'; }
+      } else if (stock < 5) {
+        avEl.style.background = 'rgba(255,152,0,0.08)';
+        avEl.style.borderColor = 'rgba(255,152,0,0.2)';
+        avValEl.textContent = '库存紧张';
+        avValEl.style.color = '#ff9800';
+        tipEl.textContent = '仅剩 ' + stock + ' 件';
+      } else {
+        avEl.style.background = 'rgba(76,175,80,0.08)';
+        avEl.style.borderColor = 'rgba(76,175,80,0.2)';
+        avValEl.textContent = '有货 · 库存 ' + stock + ' 件';
+        avValEl.style.color = '#4caf50';
+        tipEl.textContent = '库存 ' + stock + ' 件';
+      }
+      // 数量上限
+      const qtyInput = document.getElementById('qty-input');
+      if (qtyInput) qtyInput.max = stock > 0 ? stock : 1;
+      // 描述
+      const descEl = document.getElementById('detail-desc');
+      descEl.textContent = p.description || '暂无详细描述';
+      // 数量按钮
+      if (qtyInput) {
+        document.getElementById('qty-minus').addEventListener('click', () => {
+          const v = Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1);
+          qtyInput.value = v;
+        });
+        document.getElementById('qty-plus').addEventListener('click', () => {
+          const max = parseInt(qtyInput.max, 10) || 999;
+          const v = Math.min(max, (parseInt(qtyInput.value, 10) || 1) + 1);
+          qtyInput.value = v;
+        });
+        qtyInput.addEventListener('change', () => {
+          const max = parseInt(qtyInput.max, 10) || 999;
+          let v = parseInt(qtyInput.value, 10) || 1;
+          v = Math.max(1, Math.min(max, v));
+          qtyInput.value = v;
+        });
+      }
+      // 绑定按钮
+      if (btnBuy) btnBuy.addEventListener('click', handleBuyNow);
+      if (btnCart) btnCart.addEventListener('click', handleCart);
+      const favBtn = document.getElementById('btn-favorite');
+      if (favBtn) favBtn.addEventListener('click', handleFavorite);
+      // 刷新收藏状态
+      refreshFavoriteState();
+    }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    // ========== 顶部综合评分 ==========
+    async function loadCommentSummary() {
+      const id = getProductId();
+      if (!id) return;
+      let all = [];
+      try {
+        const r = await fetch(`${API_BASE}/products/${id}/comments`);
+        const d = await r.json();
+        if (d.success && Array.isArray(d.data)) all = d.data;
+      } catch (e) {}
+      const ratingEl = document.getElementById('detail-stars');
+      const cntEl = document.getElementById('detail-rating-count');
+      if (!ratingEl) return;
+      if (!all.length) {
+        ratingEl.innerHTML = '☆☆☆☆☆';
+        if (cntEl) cntEl.textContent = '(暂无评价)';
+        return;
+      }
+      const ratings = all.map(c => Number(c.rating) || 0);
+      const avg = ratings.reduce((s, r) => s + r, 0) / ratings.length;
+      const fullStars = Math.round(avg);
+      const starHtml = '★'.repeat(fullStars) + '<span class="gray">' + '☆'.repeat(5 - fullStars) + '</span>';
+      ratingEl.innerHTML = starHtml;
+      if (cntEl) cntEl.innerHTML = `<span style="color:var(--rose);font-weight:600;">${avg.toFixed(1)}</span> (${all.length} 评价)`;
+    }
+
+    // ========== 收藏辅助 ==========
+    function getFavorites() {
+      try { return JSON.parse(localStorage.getItem(USER_FAVORITES_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function setFavorites(arr) {
+      try { localStorage.setItem(USER_FAVORITES_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+    function isFavorited(productId) {
+      return getFavorites().some(f => Number(f.id) === Number(productId));
+    }
+    function refreshFavoriteState() {
+      const p = window.__CURRENT_PRODUCT__;
+      if (!p) return;
+      const txt = document.getElementById('btn-favorite-text');
+      if (!txt) return;
+      txt.textContent = isFavorited(p.id) ? '★ 已收藏' : '收藏';
+    }
+    function flashBtn(btnId, msg) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.style.position = 'relative';
+      const span = document.createElement('span');
+      span.textContent = '✓ ' + msg;
+      span.style.cssText = 'position:absolute;top:-32px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--deep);padding:4px 10px;border-radius:4px;font-size:12px;white-space:nowrap;z-index:10;';
+      btn.appendChild(span);
+      setTimeout(() => { span.remove(); }, 1400);
+    }
+
+    // ========== 购物车辅助 ==========
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem(USER_CART_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function setCart(arr) {
+      try { localStorage.setItem(USER_CART_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+    function getQty() {
+      const el = document.getElementById('qty-input');
+      if (!el) return 1;
+      return Math.max(1, parseInt(el.value, 10) || 1);
+    }
+    function getSelectedSize() {
+      const btn = document.querySelector('.size-btn.active');
+      return btn ? btn.dataset.size : '均码';
+    }
+
+    // 评论加载
+    async function loadComments() {
+      // 先刷新顶部综合评分
+      await loadCommentSummary();
+      const id = getProductId();
+      const box = document.getElementById('comments-list');
+      let allComments = [];
+
+      // 从后端API加载评论
+      try {
+        const res = await fetch(`${API_BASE}/products/${id}/comments`);
+        const data = await res.json();
+        if (data.success && data.data) {
+          allComments = data.data;
+        }
+      } catch (e) {
+        console.error('从后端加载评论失败:', e);
+      }
+
+      // 从本地存储加载用户提交的评论（去重：同 product_id + order_id + content 不重复）
+      try {
+        const USER_REVIEWS_KEY = 'infinite_user_reviews';
+        const localReviews = JSON.parse(localStorage.getItem(USER_REVIEWS_KEY) || '[]');
+        const productReviews = localReviews.filter(r => Number(r.product_id) === Number(id));
+        // 仅添加后端不存在的（用 created_at + content 简单去重）
+        const serverKeys = new Set(allComments.map(c => `${c.created_at}|${c.content}`));
+        const newLocal = productReviews.filter(r => !serverKeys.has(`${r.created_at}|${r.content}`));
+        allComments = [...newLocal, ...allComments];
+      } catch (e) {
+        console.error('从本地加载评论失败:', e);
+      }
+
+      if (!allComments.length) {
+        box.innerHTML = '<div class="comment-summary"><div class="comment-summary-item"><div class="comment-summary-num">5.0</div><div class="comment-summary-stars">★★★★★</div><div class="comment-summary-label">综合评分</div></div><div class="comment-summary-item"><div class="comment-summary-num">0</div><div class="comment-summary-label">评价人数</div></div></div><div style="color:var(--muted);padding:18px;text-align:center;">暂无评论</div>';
+        return;
+      }
+
+      // 评分统计
+      const ratings = allComments.map(c => Number(c.rating) || 0);
+      const avgRating = ratings.reduce((s, r) => s + r, 0) / ratings.length;
+      const avgRounded = Math.round(avgRating * 10) / 10;
+      const fullStars = Math.round(avgRating);
+      const starsHtml = '★'.repeat(fullStars) + '<span class="gray">' + '☆'.repeat(5 - fullStars) + '</span>';
+
+      // 摘要 HTML
+      const summaryHtml = `
+        <div class="comment-summary">
+          <div class="comment-summary-item">
+            <div class="comment-summary-num">${avgRounded.toFixed(1)}</div>
+            <div class="comment-summary-stars">${starsHtml}</div>
+            <div class="comment-summary-label">综合评分</div>
+          </div>
+          <div class="comment-summary-item">
+            <div class="comment-summary-num">${allComments.length}</div>
+            <div class="comment-summary-label">评价人数</div>
+          </div>
+          <div class="comment-summary-item">
+            <div class="comment-summary-num">${ratings.filter(r => r >= 4).length}</div>
+            <div class="comment-summary-label">好评 (4-5星)</div>
+          </div>
+        </div>`;
+
+      // 列表 HTML
+      const listHtml = allComments.map(c => {
+        const rating = Number(c.rating) || 0;
+        const userName = c.user_name || (c.user_id ? `用户${c.user_id}` : '匿名用户');
+        const date = c.created_at ? new Date(c.created_at).toLocaleDateString('zh-CN') : '';
+        const productSize = c.product_size || '';
+        const productStyle = c.product_style || '';
+        const tags = [productStyle, productSize].filter(Boolean).map(t => `<span style="display:inline-block;padding:2px 8px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);border-radius:10px;font-size:11px;color:var(--gold);margin-right:4px;">${t}</span>`).join('');
+        return `
+        <div class='comment-item'>
+          <div class="comment-header">
+            <div class='comment-user'>${userName} ${tags}</div>
+            <div class="comment-date">${date}</div>
+          </div>
+          <div class='comment-content'>${c.content || ''}</div>
+          <div class='comment-rating'>${'★'.repeat(rating)}<span class="gray">${'☆'.repeat(5 - rating)}</span></div>
+        </div>
+        `;
+      }).join('');
+
+      box.innerHTML = summaryHtml + listHtml;
+    }
+    // 相关推荐
+    async function loadRelated() {
+      const id = getProductId();
+      const box = document.getElementById('related-grid');
+      if (!id) return;
+      box.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--silver);">推荐加载中...</div>';
+      try {
+        const res = await fetch(`${API_BASE}/products/${id}/related`);
+        const data = await res.json();
+        const list = (data && data.success && Array.isArray(data.data)) ? data.data : [];
+        if (!list.length) {
+          box.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);padding:18px;text-align:center;">暂无推荐</div>';
+          return;
+        }
+        box.innerHTML = list.map(p => {
+          const img = normalizeImageUrl(p.image_url, p.id);
+          const price = p.formatted_price || ('¥ ' + Number(p.price || 0).toFixed(2));
+          return `
+          <div class='related-card' onclick="window.location.href='product_detail.html?product_id=${p.id}'">
+            <img class='related-img' src='${img}' alt='${escapeHtml(p.name || "")}' onerror="this.onerror=null;this.src='pic/0.jpg';" />
+            <div class='related-brand'>${escapeHtml(p.brand || 'INFINITÉ')}</div>
+            <div class='related-title'>${escapeHtml(p.name || '')}</div>
+            <div class='related-category'>分类：${escapeHtml(p.category || p.style || '未分类')}</div>
+            <div class='related-desc'>${escapeHtml(((p.description || p.category || p.style || '暗黑美学单品')).slice(0, 40))}</div>
+            <div class='related-price'>${escapeHtml(price)}</div>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div style="grid-column:1/-1;color:var(--rose);padding:18px;text-align:center;">推荐加载失败：' + escapeHtml(e.message) + '</div>';
+      }
+    }
+    // 收藏/加购按钮
+    function handleFavorite() {
+      if (!isLoggedIn()) { showLoginModal(); return; }
+      const p = window.__CURRENT_PRODUCT__;
+      if (!p) return;
+      const size = getSelectedSize();
+      const favs = getFavorites();
+      const exists = favs.some(f => Number(f.id) === Number(p.id));
+      if (exists) {
+        // 取消收藏
+        setFavorites(favs.filter(f => Number(f.id) !== Number(p.id)));
+        refreshFavoriteState();
+        flashBtn('btn-favorite', '已取消收藏');
+      } else {
+        favs.unshift({
+          id: p.id,
+          title: p.name,
+          img: normalizeImageUrl(p.image_url, p.id),
+          price: p.price,
+          size: size,
+          style: p.style || p.category || '默认款',
+          meta: `¥${p.price}｜款式：${p.style || p.category || '默认款'}｜尺码：${size}`,
+          addedAt: new Date().toISOString()
+        });
+        setFavorites(favs);
+        refreshFavoriteState();
+        flashBtn('btn-favorite', '已收藏');
+      }
+    }
+
+    function handleCart() {
+      if (!isLoggedIn()) { showLoginModal(); return; }
+      const p = window.__CURRENT_PRODUCT__;
+      if (!p) return;
+      if (p.status === 'inactive' || (Number(p.stock) || 0) <= 0) {
+        alert('该商品暂时无法购买');
+        return;
+      }
+      const qty = getQty();
+      const size = getSelectedSize();
+      const cart = getCart();
+      // 同 id+size 的商品累加
+      const idx = cart.findIndex(c => Number(c.id) === Number(p.id) && c.size === size);
+      if (idx >= 0) {
+        cart[idx].quantity = (Number(cart[idx].quantity) || 0) + qty;
+      } else {
+        cart.unshift({
+          id: p.id,
+          title: p.name,
+          img: normalizeImageUrl(p.image_url, p.id),
+          price: p.price,
+          quantity: qty,
+          size: size,
+          style: p.style || p.category || '默认款',
+          meta: `¥${p.price}｜数量：${qty}｜款式：${p.style || p.category || '默认款'}｜尺码：${size}`
+        });
+      }
+      setCart(cart);
+      flashBtn('btn-cart', '已加入购物车');
+    }
+
+    function handleBuyNow() {
+      if (!isLoggedIn()) { showLoginModal(); return; }
+      const p = window.__CURRENT_PRODUCT__;
+      if (!p) return;
+      if (p.status === 'inactive' || (Number(p.stock) || 0) <= 0) {
+        alert('该商品暂时无法购买');
+        return;
+      }
+      const qty = getQty();
+      const size = getSelectedSize();
+      // 立即购买：直接构造单条订单项传递给 create-order.html，不再写入购物车
+      const buyNowItem = {
+        id: p.id,
+        title: p.name,
+        img: normalizeImageUrl(p.image_url, p.id),
+        price: p.price,
+        quantity: qty,
+        size: size,
+        style: p.style || p.category || '默认款',
+        buy_now: true,
+        meta: `¥${p.price}｜数量：${qty}｜款式：${p.style || p.category || '默认款'}｜尺码：${size}`
+      };
+      try {
+        localStorage.setItem('infinite_buy_now_item', JSON.stringify(buyNowItem));
+        // 清理其他结算来源，避免干扰
+        localStorage.removeItem('checkout_items');
+        localStorage.removeItem('infinite_checkout_target');
+      } catch (e) { console.warn('保存 buy_now_item 失败', e); }
+      window.location.href = 'create-order.html?source=buy_now';
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProductDetail();
+      loadComments();
+      loadRelated();
+    });
+  </script>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-cn">无限饰穿搭商场</span>
+          <span class="logo-en">INFINITÉ</span>
+        </div>
+        <p class="footer-desc">
+          无限饰穿搭商场，专注于暗黑与特别美学服饰。<br/>
+          我们相信，时尚是灵魂最真实的语言。
+        </p>
+      </div>
+      <div>
+        <div class="footer-col-title">风格系列</div>
+        <ul class="footer-links">
+          <li><a href="categories.html?style=哥特暗黑">哥特暗黑</a></li>
+          <li><a href="categories.html?style=洛丽塔">洛丽塔</a></li>
+          <li><a href="categories.html?style=朋克锋芒">朋克锋芒</a></li>
+          <li><a href="categories.html?style=原宿风格">原宿风格</a></li>
+          <li><a href="categories.html?style=赛博朋克">赛博朋克</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">购物指南</div>
+        <ul class="footer-links">
+          <li><a href="size-guide.html">尺码参考</a></li>
+          <li><a href="shipping-info.html">配送说明</a></li>
+          <li><a href="return-policy.html">退换货政策</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">关于我们</div>
+        <ul class="footer-links">
+          <li><a href="brand-story.html">品牌故事</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 无限饰穿搭商场 INFINITÉ · 保留所有权利</span>
+      <div class="footer-payments">
+        <span>微信支付</span>
+        <span>·</span>
+        <span>支付宝</span>
+        <span>·</span>
+        <span>银联</span>
+      </div>
+    </div>
+  </footer>
+  <script src="frontend-functions.js"></script>
+</body>
+</html>
