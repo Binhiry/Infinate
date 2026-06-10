@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端功能测试 - INFINITÉ Accessories</title>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: #0c0e12;
+            color: #e0e0e8;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #12151a;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        h1 {
+            color: #c9a84c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 6px;
+        }
+        .test-title {
+            color: #c9a84c;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        .test-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .test-name {
+            flex: 1;
+        }
+        .test-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-pending { background: #c9a84c; color: #0c0e12; }
+        .status-success { background: #3a9e6a; color: white; }
+        .status-error { background: #c9405a; color: white; }
+        button {
+            background: linear-gradient(135deg,#8b1a1a,#5a1010);
+            border: 1px solid rgba(201,168,76,.3);
+            color: #e8ddd0;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Noto Serif SC', serif;
+            letter-spacing: 0.1em;
+            margin: 5px;
+        }
+        button:hover {
+            background: linear-gradient(135deg,#c9405a,#8b1a1a);
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .result-success { background: rgba(58,158,106,0.1); border: 1px solid #3a9e6a; }
+        .result-error { background: rgba(201,64,90,0.1); border: 1px solid #c9405a; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 24px;
+            color: #c9a84c;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #b8b8c8;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦇 INFINITÉ Accessories 前端功能测试</h1>
+        
+        <div class="test-section">
+            <div class="test-title">🔗 数据库连接测试</div>
+            <div class="test-item">
+                <span class="test-name">测试数据库连接 (root:123456@localhost:3002)</span>
+                <span class="test-status status-pending" id="db-status">待测试</span>
+            </div>
+            <button onclick="testDatabaseConnection()">测试数据库连接</button>
+            <div id="db-result"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🛍️ API 功能测试</div>
+            <div class="grid">
+                <div>
+                    <div class="test-item">
+                        <span class="test-name">获取商品列表</span>
+                        <span class="test-status status-pending" id="products-status">待测试</span>
+                    </div>
+                    <button onclick="testAPI('products')">测试商品API</button>
+                </div>
+                <div>
+                    <div class="test-item">
+                        <span class="test-name">获取分类列表</span>
+                        <span class="test-status status-pending" id="categories-status">待测试</span>
+                    </div>
+                    <button onclick="testAPI('categories')">测试分类API</button>
+                </div>
+                <div>
+                    <div class="test-item">
+                        <span class="test-name">获取新品列表</span>
+                        <span class="test-status status-pending" id="newarrivals-status">待测试</span>
+                    </div>
+                    <button onclick="testAPI('new-arrivals')">测试新品API</button>
+                </div>
+                <div>
+                    <div class="test-item">
+                        <span class="test-name">获取推荐商品</span>
+                        <span class="test-status status-pending" id="featured-status">待测试</span>
+                    </div>
+                    <button onclick="testAPI('featured')">测试推荐API</button>
+                </div>
+            </div>
+            <div id="api-result"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">📊 数据统计测试</div>
+            <button onclick="testStats()">获取统计数据</button>
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-products">-</div>
+                    <div class="stat-label">商品总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-new">-</div>
+                    <div class="stat-label">本月新品</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-orders">-</div>
+                    <div class="stat-label">本月订单</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-users">-</div>
+                    <div class="stat-label">用户总数</div>
+                </div>
+            </div>
+            <div id="stats-result"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🔍 搜索功能测试</div>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <input type="text" id="search-input" placeholder="输入搜索关键词..." style="flex: 1; padding: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #e0e0e8;">
+                <select id="search-category" style="padding: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #e0e0e8;">
+                    <option value="all">全部分类</option>
+                </select>
+                <select id="search-style" style="padding: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #e0e0e8;">
+                    <option value="all">全部风格</option>
+                </select>
+            </div>
+            <button onclick="testSearch()">执行搜索</button>
+            <div id="search-result"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🌐 页面导航测试</div>
+            <div class="grid">
+                <div><a href="index.html" target="_blank"><button>首页</button></a></div>
+                <div><a href="categories.html" target="_blank"><button>风格系列</button></a></div>
+                <div><a href="new-arrivals.html" target="_blank"><button>新品上市</button></a></div>
+                <div><a href="brand-story.html" target="_blank"><button>品牌故事</button></a></div>
+                <div><a href="inspiration.html" target="_blank"><button>搭配灵感</button></a></div>
+                <div><a href="membership.html" target="_blank"><button>会员专区</button></a></div>
+                <div><a href="admin.html" target="_blank"><button>管理后台</button></a></div>
+                <div><a href="test-setup.html" target="_blank"><button>系统测试</button></a></div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">📝 测试结果总结</div>
+            <div id="summary">
+                <p>点击上方按钮开始测试各项功能...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiBase = 'http://localhost:3000/api';
+        let testResults = {
+            database: false,
+            products: false,
+            categories: false,
+            newarrivals: false,
+            featured: false,
+            search: false,
+            stats: false
+        };
+
+        async function testDatabaseConnection() {
+            const statusEl = document.getElementById('db-status');
+            const resultEl = document.getElementById('db-result');
+            
+            statusEl.textContent = '测试中...';
+            statusEl.className = 'test-status status-pending';
+            
+            try {
+                const response = await fetch(`${apiBase}/stats`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusEl.textContent = '✓ 连接成功';
+                    statusEl.className = 'test-status status-success';
+                    resultEl.innerHTML = '<div class="result result-success">✓ 数据库连接成功！可以正常访问数据。</div>';
+                    testResults.database = true;
+                } else {
+                    throw new Error(data.error || '未知错误');
+                }
+            } catch (error) {
+                statusEl.textContent = '✗ 连接失败';
+                statusEl.className = 'test-status status-error';
+                resultEl.innerHTML = `<div class="result result-error">✗ 数据库连接失败：<br>${error.message}</div>`;
+            }
+            
+            updateSummary();
+        }
+
+        async function testAPI(action) {
+            const statusEl = document.getElementById(`${action}-status`);
+            const resultEl = document.getElementById('api-result');
+            
+            statusEl.textContent = '测试中...';
+            statusEl.className = 'test-status status-pending';
+            
+            try {
+                let url = `${apiBase}/${action}`;
+                if (action === 'new-arrivals') url += '?limit=5';
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusEl.textContent = '✓ 成功';
+                    statusEl.className = 'test-status status-success';
+                    testResults[action] = true;
+                    
+                    const count = data.data ? data.data.length : 0;
+                    resultEl.innerHTML = `<div class="result result-success">✓ ${action} API 测试成功！<br>获取到 ${count} 条数据</div>`;
+                } else {
+                    throw new Error(data.error || '未知错误');
+                }
+            } catch (error) {
+                statusEl.textContent = '✗ 失败';
+                statusEl.className = 'test-status status-error';
+                resultEl.innerHTML = `<div class="result result-error">✗ ${action} API 测试失败：<br>${error.message}</div>`;
+            }
+            
+            updateSummary();
+        }
+
+        async function testStats() {
+            const resultEl = document.getElementById('stats-result');
+            
+            try {
+                const response = await fetch(`${apiBase}/stats`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.data;
+                    document.getElementById('stat-products').textContent = stats.total_products || 0;
+                    document.getElementById('stat-new').textContent = stats.new_products || 0;
+                    document.getElementById('stat-orders').textContent = stats.monthly_orders || 0;
+                    document.getElementById('stat-users').textContent = stats.total_users || 0;
+                    
+                    resultEl.innerHTML = '<div class="result result-success">✓ 统计数据获取成功！</div>';
+                    testResults.stats = true;
+                } else {
+                    throw new Error(data.error || '未知错误');
+                }
+            } catch (error) {
+                resultEl.innerHTML = `<div class="result result-error">✗ 统计数据获取失败：<br>${error.message}</div>`;
+            }
+            
+            updateSummary();
+        }
+
+        async function testSearch() {
+            const query = document.getElementById('search-input').value;
+            const category = document.getElementById('search-category').value;
+            const style = document.getElementById('search-style').value;
+            const resultEl = document.getElementById('search-result');
+            
+            if (!query.trim()) {
+                resultEl.innerHTML = '<div class="result result-error">请输入搜索关键词</div>';
+                return;
+            }
+            
+            try {
+                const params = new URLSearchParams({
+                    q: query,
+                    category: category,
+                    style: style
+                });
+                
+                const response = await fetch(`${apiBase}/search?${params}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const count = data.data ? data.data.length : 0;
+                    resultEl.innerHTML = `<div class="result result-success">✓ 搜索功能正常！<br>找到 ${count} 个相关商品</div>`;
+                    testResults.search = true;
+                } else {
+                    throw new Error(data.error || '未知错误');
+                }
+            } catch (error) {
+                resultEl.innerHTML = `<div class="result result-error">✗ 搜索功能失败：<br>${error.message}</div>`;
+            }
+            
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summaryEl = document.getElementById('summary');
+            const totalTests = Object.keys(testResults).length;
+            const passedTests = Object.values(testResults).filter(Boolean).length;
+            const failedTests = totalTests - passedTests;
+            
+            const successRate = Math.round((passedTests / totalTests) * 100);
+            
+            let summaryHTML = `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #3a9e6a;">${passedTests}</div>
+                        <div class="stat-label">通过测试</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #c9405a;">${failedTests}</div>
+                        <div class="stat-label">失败测试</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #c9a84c;">${successRate}%</div>
+                        <div class="stat-label">成功率</div>
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.04); padding: 15px; border-radius: 4px;">
+                    <h4 style="color: #c9a84c; margin-bottom: 10px;">详细结果：</h4>
+                    <ul style="list-style: none; padding: 0;">
+            `;
+            
+            Object.entries(testResults).forEach(([test, passed]) => {
+                const status = passed ? '✓ 通过' : '✗ 未测试';
+                const color = passed ? '#3a9e6a' : '#c9a84c';
+                summaryHTML += `<li style="margin-bottom: 5px; color: ${color};">${test}: ${status}</li>`;
+            });
+            
+            summaryHTML += '</ul></div>';
+            summaryEl.innerHTML = summaryHTML;
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSummary();
+            
+            // Load categories and styles for search dropdowns
+            Promise.all([
+                fetch(`${apiBase}/categories`).then(r => r.json()),
+                fetch(`${apiBase}/styles`).then(r => r.json())
+            ]).then(([categoriesData, stylesData]) => {
+                const categorySelect = document.getElementById('search-category');
+                const styleSelect = document.getElementById('search-style');
+                
+                if (categoriesData.success) {
+                    categoriesData.data.forEach(cat => {
+                        const option = document.createElement('option');
+                        const name = typeof cat === 'string' ? cat : cat.name;
+                        option.value = name;
+                        option.textContent = name;
+                        categorySelect.appendChild(option);
+                    });
+                }
+                
+                if (stylesData.success) {
+                    stylesData.data.forEach(style => {
+                        const option = document.createElement('option');
+                        option.value = style.name;
+                        option.textContent = style.name;
+                        styleSelect.appendChild(option);
+                    });
+                }
+            }).catch(error => {
+                console.error('Failed to load dropdown data:', error);
+            });
+        });
+    </script>
+</body>
+</html>

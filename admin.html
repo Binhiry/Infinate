@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>后台管理 · INFINITÉ Admin</title>
+  <link href="https://fonts.loli.net/css2?family=Cinzel+Decorative:wght@400;700&family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:     #0c0e12;
+      --panel:  #12151a;
+      --border: rgba(255,255,255,0.06);
+      --gold:   #c9a84c;
+      --blood:  #8b1a1a;
+      --rose:   #c9405a;
+      --green:  #3a9e6a;
+      --blue:   #3a6a9e;
+      --text:   #e0e0e8;
+      --muted:  #7a7a8a;
+      --silver: #b8b8c8;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'Noto Sans SC',sans-serif; display:flex; min-height:100vh; overflow-x:hidden; cursor:default; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top:0; left:0; bottom:0;
+      z-index: 100;
+    }
+    .sb-brand {
+      padding: 24px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-brand-cn { font-family:'Noto Serif SC',serif; font-size:10px; letter-spacing:.3em; color:var(--muted); margin-bottom:4px; }
+    .sb-brand-en { font-family:'Cinzel Decorative',cursive; font-size:15px; font-weight:700; background:linear-gradient(135deg,var(--gold),#e8c96d); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .sb-brand-tag { font-size:10px; letter-spacing:.2em; color:var(--muted); margin-top:2px; }
+
+    .sb-nav { flex:1; overflow-y:auto; padding:16px 0; }
+    .sb-section { margin-bottom:8px; }
+    .sb-section-label { padding:8px 20px 4px; font-size:10px; letter-spacing:.3em; color:var(--muted); text-transform:uppercase; }
+    .sb-link {
+      display: flex; align-items: center; gap:12px;
+      padding: 10px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-family:'Noto Serif SC',serif;
+      font-size:13px; letter-spacing:.15em;
+      transition: all 0.25s;
+      border-left: 2px solid transparent;
+      cursor: pointer;
+    }
+    .sb-link .icon { font-size:16px; width:20px; text-align:center; }
+    .sb-link:hover { color:var(--text); background:rgba(255,255,255,.03); }
+    .sb-link.active { color:var(--gold); border-left-color:var(--gold); background:rgba(201,168,76,.05); }
+    .sb-badge { margin-left:auto; background:var(--blood); color:#fff; font-size:10px; padding:2px 7px; border-radius:10px; }
+
+    .sb-footer {
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap:12px;
+    }
+    .sb-avatar { width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1a0020,#2a0035);display:flex;align-items:center;justify-content:center;font-size:16px; }
+    .sb-user-name { font-family:'Noto Serif SC',serif; font-size:13px; color:var(--text); }
+    .sb-user-role { font-size:11px; color:var(--muted); letter-spacing:.1em; }
+    .sb-logout { margin-left:auto; background:none; border:none; color:var(--muted); font-size:16px; cursor:pointer; transition:color .2s; }
+    .sb-logout:hover { color:var(--rose); }
+
+    /* ===== MAIN ===== */
+    .main { margin-left:240px; flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+    /* Topbar */
+    .topbar {
+      height: 60px; padding: 0 32px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top:0; z-index:50;
+    }
+    .topbar-title { font-family:'Noto Serif SC',serif; font-size:16px; letter-spacing:.2em; color:var(--text); }
+    .topbar-breadcrumb { font-size:12px; color:var(--muted); letter-spacing:.15em; margin-left:16px; }
+    .topbar-left { display:flex; align-items:center; }
+    .topbar-right { display:flex; align-items:center; gap:20px; }
+    .topbar-search { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.04); border:1px solid var(--border); padding:7px 14px; }
+    .topbar-search input { background:none; border:none; color:var(--text); font-family:'Noto Sans SC',sans-serif; font-size:12px; letter-spacing:.1em; outline:none; width:160px; }
+    .topbar-search input::placeholder { color:var(--muted); }
+    .topbar-icon { background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer; transition:color .2s; position:relative; }
+    .topbar-icon:hover { color:var(--gold); }
+    .notif-dot { position:absolute; top:2px; right:2px; width:7px; height:7px; background:var(--rose); border-radius:50%; }
+
+    /* Content area */
+    .content { padding:32px; flex:1; }
+
+    /* ===== STAT CARDS ===== */
+    .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:28px; }
+    .stat-card { background:var(--panel); border:1px solid var(--border); padding:24px; position:relative; overflow:hidden; }
+    .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+    .sc-gold::before { background:linear-gradient(to right,var(--gold),transparent); }
+    .sc-red::before { background:linear-gradient(to right,var(--rose),transparent); }
+    .sc-green::before { background:linear-gradient(to right,var(--green),transparent); }
+    .sc-blue::before { background:linear-gradient(to right,var(--blue),transparent); }
+    .stat-label { font-size:11px; letter-spacing:.25em; color:var(--muted); margin-bottom:12px; }
+    .stat-value { font-family:'JetBrains Mono',monospace; font-size:28px; font-weight:400; color:var(--text); line-height:1; margin-bottom:8px; }
+    .stat-change { font-size:12px; letter-spacing:.1em; display:flex; align-items:center; gap:4px; }
+    .up { color:var(--green); }
+    .down { color:var(--rose); }
+    .stat-icon { position:absolute; right:20px; top:20px; font-size:28px; opacity:.15; }
+
+    /* ===== CHART AREA ===== */
+    .chart-row { display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-bottom:28px; }
+    .panel { background:linear-gradient(145deg, rgba(30,21,32,.95), rgba(20,14,24,.98)); border:1px solid rgba(201,168,76,.12); padding:28px 24px 24px; border-radius:12px; box-shadow:0 4px 32px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.02); position:relative; overflow:hidden; }
+    .panel::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, rgba(201,168,76,.25), transparent); }
+    .panel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .panel-title { font-family:'Noto Serif SC',serif; font-size:14px; letter-spacing:.2em; color:var(--gold); text-shadow:0 0 12px rgba(201,168,76,.1); }
+    .panel-action { font-size:11px; letter-spacing:.2em; color:var(--gold); cursor:pointer; background:none; border:none; }
+
+    /* Bar chart */
+    .bar-chart { display:flex; align-items:flex-end; gap:12px; height:180px; padding:24px 8px 0; position:relative; }
+    .bar-chart::before { content:''; position:absolute; bottom:0; left:8px; right:8px; height:1px; background:linear-gradient(90deg, transparent, rgba(201,168,76,.15), transparent); }
+    .bar-chart::after { content:''; position:absolute; bottom:25%; left:8px; right:8px; height:1px; background:rgba(255,255,255,.03); }
+    .bar-group { display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; position:relative; z-index:1; }
+    .bar { width:100%; border-radius:4px 4px 0 0; transition:all .35s cubic-bezier(.4,0,.2,1); position:relative; cursor:pointer; background:linear-gradient(to top, rgba(139,26,26,.4), rgba(201,64,90,.7), rgba(180,40,60,.9)); box-shadow:0 -4px 16px rgba(201,64,90,.2), 0 0 4px rgba(201,64,90,.1); }
+    .bar:hover { filter:brightness(1.3); transform:scaleY(1.04); transform-origin:bottom; box-shadow:0 -6px 24px rgba(255,80,100,.35), 0 0 12px rgba(255,80,100,.15); }
+    .bar-label { font-size:11px; color:var(--silver); letter-spacing:.08em; white-space:nowrap; font-family:'Noto Serif SC',serif; opacity:.7; }
+    .bar-val { position:absolute; top:-22px; left:50%; transform:translateX(-50%); font-size:11px; color:var(--gold); white-space:nowrap; font-family:'JetBrains Mono','Cascadia Code',monospace; font-weight:600; text-shadow:0 0 8px rgba(201,168,76,.3); }
+    .bar.highlight { background:linear-gradient(to top, rgba(201,168,76,.3), rgba(201,168,76,.7), rgba(255,215,120,.9)); box-shadow:0 -6px 20px rgba(201,168,76,.35), 0 0 8px rgba(201,168,76,.15); }
+    .bar.highlight .bar-val { color:#fffbe6; text-shadow:0 0 12px rgba(255,215,120,.5); }
+
+    /* Donut chart */
+    .donut-wrap { display:flex; flex-direction:column; align-items:center; gap:24px; }
+    .donut { width:150px; height:150px; border-radius:50%; position:relative; filter:drop-shadow(0 4px 20px rgba(0,0,0,.35)); transition:transform .3s; }
+    .donut:hover { transform:scale(1.03); }
+    .donut::after { content:''; position:absolute; inset:30px; background:linear-gradient(145deg, #1e1520, #140e18); border-radius:50%; box-shadow:inset 0 2px 8px rgba(0,0,0,.3), 0 0 16px rgba(201,168,76,.05); }
+    .donut-center { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:2; flex-direction:column; }
+    .donut-num { font-family:'JetBrains Mono','Cascadia Code',monospace; font-size:24px; font-weight:700; color:var(--bone); text-shadow:0 0 10px rgba(255,255,255,.1); }
+    .donut-sub { font-size:10px; color:var(--gold); letter-spacing:.12em; font-family:'Noto Serif SC',serif; margin-top:2px; opacity:.7; }
+    .donut-legend { width:100%; display:flex; flex-direction:column; gap:10px; padding:0 8px; }
+    .legend-item { display:flex; align-items:center; gap:12px; font-size:12px; color:var(--silver); padding:6px 12px; border-radius:6px; transition:background .2s; cursor:default; }
+    .legend-item:hover { background:rgba(255,255,255,.02); }
+    .legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; box-shadow:0 0 6px currentColor; }
+    .legend-pct { margin-left:auto; font-family:'JetBrains Mono','Cascadia Code',monospace; font-size:13px; font-weight:600; color:var(--bone); }
+
+    /* ===== TABLES ===== */
+    .table-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px; }
+    .data-table { width:100%; border-collapse:collapse; }
+    .data-table th { padding:10px 14px; text-align:left; font-size:10px; letter-spacing:.25em; color:var(--muted); border-bottom:1px solid var(--border); font-weight:400; white-space:nowrap; }
+    .data-table td { padding:12px 14px; font-size:12px; letter-spacing:.1em; color:var(--text); border-bottom:1px solid rgba(255,255,255,.03); }
+    .data-table tr:last-child td { border-bottom:none; }
+    .data-table tr:hover td { background:rgba(255,255,255,.02); }
+
+    .status-badge { display:inline-block; padding:3px 10px; font-size:10px; letter-spacing:.15em; }
+    .status-paid    { background:rgba(58,158,106,.15); color:var(--green); border:1px solid rgba(58,158,106,.3); }
+    .status-pending { background:rgba(201,168,76,.12); color:var(--gold); border:1px solid rgba(201,168,76,.3); }
+    .status-ship    { background:rgba(58,106,158,.15); color:var(--blue); border:1px solid rgba(58,106,158,.3); }
+    .status-cancel  { background:rgba(201,64,90,.12); color:var(--rose); border:1px solid rgba(201,64,90,.3); }
+
+    .prod-thumb { width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.04);border:1px solid var(--border); }
+
+    /* ===== TABS in panels ===== */
+    .panel-tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:20px; }
+    .ptab { padding:8px 18px; font-size:11px; letter-spacing:.2em; color:var(--muted); border-bottom:2px solid transparent; cursor:pointer; background:none; border-top:none; border-left:none; border-right:none; transition:all .2s; white-space:nowrap; }
+    .ptab.active, .ptab:hover { color:var(--gold); border-bottom-color:var(--gold); }
+
+    /* Inventory */
+    .stock-bar-wrap { display:flex; align-items:center; gap:8px; }
+    .stock-bar { height:4px; background:rgba(255,255,255,.08); flex:1; }
+    .stock-fill { height:100%; }
+    .s-ok   { background:var(--green); }
+    .s-low  { background:var(--gold); }
+    .s-out  { background:var(--rose); }
+    .stock-num { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); width:32px; text-align:right; }
+
+    /* Quick actions */
+    .quick-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+    .quick-btn { background:var(--panel); border:1px solid var(--border); padding:20px 18px; cursor:pointer; transition:all .3s; display:flex; align-items:center; gap:14px; }
+    .quick-btn:hover { border-color:rgba(201,168,76,.3); background:rgba(201,168,76,.03); }
+    .qb-icon { font-size:24px; }
+    .qb-text { font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.15em; color:var(--text); }
+    .qb-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    /* Recent activity */
+    .activity-list { display:flex; flex-direction:column; gap:0; }
+    .activity-item { display:flex; align-items:flex-start; gap:14px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.03); }
+    .activity-item:last-child { border-bottom:none; }
+    .act-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+    .act-green { background:var(--green); }
+    .act-gold  { background:var(--gold); }
+    .act-blue  { background:var(--blue); }
+    .act-red   { background:var(--rose); }
+    .act-text { font-size:12px; letter-spacing:.1em; color:var(--text); line-height:1.6; }
+    .act-time { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:rgba(201,168,76,.3); }
+
+    /* Page views */
+    .view { display:none; }
+    .view.active { display:block; }
+
+    /* Form elements */
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-label { font-size:11px; letter-spacing:.25em; color:var(--muted); }
+    .form-input { padding:10px 14px; background:rgba(255,255,255,.04); border:1px solid var(--border); color:var(--text); font-family:'Noto Sans SC',sans-serif; font-size:12px; letter-spacing:.1em; outline:none; transition:border-color .2s; }
+    .form-input:focus { border-color:rgba(201,168,76,.4); }
+    .form-select { padding:10px 14px; background:rgba(255,255,255,.04); border:1px solid var(--border); color:var(--text); font-family:'Noto Sans SC',sans-serif; font-size:12px; letter-spacing:.1em; outline:none; }
+    .form-select option { background:var(--panel); }
+    .form-btn { padding:10px 28px; background:linear-gradient(135deg,var(--blood),#5a1010); border:1px solid rgba(201,168,76,.3); color:#e8ddd0; font-family:'Noto Serif SC',serif; font-size:12px; letter-spacing:.25em; cursor:pointer; transition:all .3s; }
+    .form-btn:hover { background:linear-gradient(135deg,var(--rose),var(--blood)); }
+    .form-btn-ghost { padding:10px 28px; background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'Noto Serif SC',serif; font-size:12px; letter-spacing:.25em; cursor:pointer; transition:all .2s; }
+    .form-btn-ghost:hover { border-color:rgba(255,255,255,.2); color:var(--text); }
+
+    /* Table actions */
+    .tbl-btn { padding:4px 12px; font-size:10px; letter-spacing:.15em; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; transition:all .2s; }
+    .tbl-btn:hover { border-color:rgba(201,168,76,.3); color:var(--gold); }
+    .tbl-btn-del:hover { border-color:rgba(201,64,90,.4); color:var(--rose); }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-cn">无限饰穿搭商场</div>
+      <div class="sb-brand-en">INFINITÉ</div>
+      <div class="sb-brand-tag">ADMIN CONSOLE v2.5</div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section">
+        <div class="sb-section-label">概览</div>
+        <a class="sb-link active" onclick="switchView('dashboard')"><span class="icon">📊</span>数据总览</a>
+              </div>
+      <div class="sb-section">
+        <div class="sb-section-label">商品管理</div>
+        <a class="sb-link" onclick="switchView('products')"><span class="icon">👗</span>商品列表</a>
+        <a class="sb-link" onclick="switchView('add-product')"><span class="icon">➕</span>添加商品</a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-section-label">订单 & 用户</div>
+        <a class="sb-link" onclick="switchView('orders')"><span class="icon">🛒</span>订单管理</a>
+        <a class="sb-link" onclick="switchView('users')"><span class="icon">👥</span>用户管理</a>
+              </div>
+      <div class="sb-section">
+        <div class="sb-section-label">内容 & 反馈</div>
+                <a class="sb-link" onclick="switchView('reviews')"><span class="icon">⭐</span>评价管理</a>
+      </div>
+      <div class="sb-section">
+        <div class="sb-section-label">系统</div>
+        <a class="sb-link" onclick="switchView('settings')"><span class="icon">⚙️</span>系统设置</a>
+ 
+      </div>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-avatar">🦇</div>
+      <div><div class="sb-user-name">超级管理员</div><div class="sb-user-role">SUPER ADMIN</div></div>
+      <button class="sb-logout" title="退出" onclick="adminLogout()" type="button">⏻</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="pageTitle">数据总览</span>
+        <span class="topbar-breadcrumb" id="pageBreadcrumb">/ Dashboard</span>
+      </div>
+      <div class="topbar-right" style="flex:1;margin-left:24px;">
+  <div class="topbar-search" style="flex:1;max-width:none;">
+    <span>🔍</span>
+    <input type="text" id="global-search" placeholder="搜索商品、订单、用户..." style="flex:1;width:auto;min-width:300px;" />
+  </div>
+</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD VIEW ===== -->
+      <div class="view active" id="view-dashboard">
+      <div class="dashboard-grid" style="max-width:1200px;margin:0 auto;">
+  <div class="stat-row" id="dashboard-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;">
+    <div class="stat-card sc-gold"><div class="stat-icon">💰</div><div class="stat-label">总销售额</div><div class="stat-value" id="stat-sales">¥0</div></div>
+    <div class="stat-card sc-red"><div class="stat-icon">🛒</div><div class="stat-label">总订单</div><div class="stat-value" id="stat-orders">0</div></div>
+    <div class="stat-card sc-green"><div class="stat-icon">👥</div><div class="stat-label">用户总数</div><div class="stat-value" id="stat-users">0</div></div>
+  </div>
+  <script>
+  (async function(){
+    try {
+      const res = await fetch('http://localhost:3000/api/admin/dashboard');
+      const result = await res.json();
+      const data = result.data || {};
+      document.getElementById('stat-sales').textContent = '¥' + (data.sales_total || 0);
+      document.getElementById('stat-orders').textContent = data.orders_total || 0;
+      document.getElementById('stat-users').textContent = data.users_total || 0;
+    } catch(e) {
+      console.error('加载统计数据失败:', e);
+      document.getElementById('stat-sales').textContent = '¥0';
+      document.getElementById('stat-orders').textContent = '0';
+      document.getElementById('stat-users').textContent = '0';
+    }
+  })();
+  </script>
+  <div class="quick-row" style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:24px;">
+    <div class="quick-btn" onclick="switchView('add-product')"><div class="qb-icon">➕</div><div><div class="qb-text">添加商品</div><div class="qb-sub">发布新单品</div></div></div>
+    <div class="quick-btn" onclick="switchView('orders')"><div class="qb-icon">📦</div><div><div class="qb-text">处理订单</div><div class="qb-sub">待处理</div></div></div>
+    <div class="quick-btn" onclick="switchView('reviews')"><div class="qb-icon">⭐</div><div><div class="qb-text">新评价</div><div class="qb-sub">待审验</div></div></div>
+  </div>
+  <div class="chart-row" style="display:grid;grid-template-columns:2fr 1fr;gap:28px;margin-top:36px;">
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">近7日销售趋势</span></div>
+      <div class="bar-chart">
+        <div class="bar-group"><div class="bar" style="height:55%"><span class="bar-val">12k</span></div><div class="bar-label">周一</div></div>
+        <div class="bar-group"><div class="bar" style="height:70%"><span class="bar-val">15k</span></div><div class="bar-label">周二</div></div>
+        <div class="bar-group"><div class="bar" style="height:45%"><span class="bar-val">10k</span></div><div class="bar-label">周三</div></div>
+        <div class="bar-group"><div class="bar" style="height:85%"><span class="bar-val">18k</span></div><div class="bar-label">周四</div></div>
+        <div class="bar-group"><div class="bar highlight" style="height:90%"><span class="bar-val" style="color:#fffbe6">19k</span></div><div class="bar-label">周五</div></div>
+        <div class="bar-group"><div class="bar" style="height:75%"><span class="bar-val">16k</span></div><div class="bar-label">周六</div></div>
+        <div class="bar-group"><div class="bar" style="height:80%"><span class="bar-val">17k</span></div><div class="bar-label">周日</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">风格销售占比</span></div>
+      <div class="donut-wrap">
+        <div class="donut" style="background:conic-gradient(#c9405a 0% 32%, rgba(201,64,90,.45) 32% 52%, #c9a84c 52% 68%, rgba(201,168,76,.35) 68% 80%, #3a6a9e 80% 92%, rgba(140,140,140,.4) 92% 100%);">
+          <div class="donut-center"><div class="donut-num">1,247</div><div class="donut-sub">总件数</div></div>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--blood)"></div>哥特暗黑<div class="legend-pct">32%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(139,26,26,.4)"></div>洛丽塔<div class="legend-pct">20%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>朋克<div class="legend-pct">16%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(201,168,76,.3)"></div>原宿<div class="legend-pct">12%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>赛博朋克<div class="legend-pct">12%</div></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--muted)"></div>其他<div class="legend-pct">8%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      </div>
+
+      <!-- ===== ORDERS VIEW ===== -->
+      <div class="view" id="view-orders">
+        <div class="panel">
+
+      <!-- 订单详情弹窗 -->
+      <div id="order-detail-modal" style="display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;">
+        <div style="background:var(--panel);border-radius:10px;box-shadow:0 6px 32px #0006;max-width:420px;width:90vw;padding:32px 28px 20px 28px;position:relative;">
+          <button id="order-detail-close" style="position:absolute;top:10px;right:16px;background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;">×</button>
+          <div id="order-detail-content">
+            <!-- 动态填充 -->
+          </div>
+        </div>
+      </div>
+
+          <div class="panel-header"><span class="panel-title">订单管理</span>
+            <div style="display:flex;gap:10px;">
+              <select class="form-select" style="width:auto;padding:6px 12px;font-size:11px;">
+                <option>全部状态</option><option>待付款</option><option>已付款</option><option>配送中</option><option>已完成</option><option>已取消</option>
+              </select>
+              <button class="form-btn" style="padding:6px 16px;font-size:11px;">导出订单</button>
+            </div>
+          </div>
+          <div class="panel-tabs">
+            <button class="ptab active">全部 (127)</button>
+            <button class="ptab">待付款 (3)</button>
+            <button class="ptab">已付款 (12)</button>
+            <button class="ptab">配送中 (28)</button>
+            <button class="ptab">已完成 (78)</button>
+            <button class="ptab">已取消 (6)</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>订单号</th><th>下单时间</th><th>用户</th><th>商品</th><th>商品数</th><th></th>金额</th><th>支付方式</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== PRODUCTS VIEW ===== -->
+      <div class="view" id="view-products">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">商品列表</span>
+            <div style="display:flex;gap:10px;">
+              <select class="form-select" style="width:auto;padding:6px 12px;font-size:11px;"><option>全部风格</option><option>哥特</option><option>洛丽塔</option><option>朋克</option></select>
+              <button class="form-btn" style="padding:6px 16px;font-size:11px;" onclick="switchView('add-product')">+ 添加商品</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>图示</th><th>商品名称</th><th>风格</th><th>价格</th><th>库存</th><th>销量</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== ADD PRODUCT VIEW ===== -->
+      <div class="view" id="view-add-product">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+          <div>
+            <div class="panel" style="margin-bottom:20px;">
+              <div class="panel-header"><span class="panel-title">基本信息</span></div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">商品ID</label>
+                  <input class="form-input" type="text" id="product-id" placeholder="自动生成" disabled style="background:rgba(255,255,255,.02);color:var(--muted);" />
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label class="form-label">商品名称</label>
+                  <input class="form-input" type="text" placeholder="请输入商品名称" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">所属风格</label>
+                  <select class="form-select"><option>哥特暗黑</option><option>洛丽塔</option><option>朋克</option><option>原宿</option><option>赛博朋克</option></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">单品类型</label>
+                  <select class="form-select"><option>连衣裙</option><option>上衣</option><option>外套</option><option>裤装</option><option>配饰</option><option>鞋靴</option></select>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:16px;">
+                <label class="form-label">商品描述</label>
+                <textarea class="form-input" rows="4" placeholder="请输入详细商品描述..." style="resize:vertical;line-height:1.8;"></textarea>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><span class="panel-title">价格 & 库存</span></div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">售价 (¥)</label><input class="form-input" type="number" placeholder="0.00" /></div>
+                <!-- <div class="form-group"><label class="form-label">原价 (¥)</label><input class="form-input" type="number" placeholder="0.00（可选）" /></div> -->
+               <div class="form-group"><label class="form-label">品牌 / 系列</label><input class="form-input" type="text" placeholder="品牌名称" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">库存数量</label><input class="form-input" type="number" placeholder="0" /></div>
+               <div class="form-group"><label class="form-label">可用尺码</label><input class="form-input" type="text" placeholder="S, M, L, XL, 均码" /></div>
+              </div>
+              <div class="form-row">
+                
+                <!-- <div class="form-group"><label class="form-label">可用颜色</label><input class="form-input" type="text" placeholder="黑色, 深红, 暗紫" /></div> -->
+              </div>
+            </div>
+          </div>
+         
+            <div class="panel" style="margin-top:0px;">
+              <div class="panel-header"><span class="panel-title">商品图片</span></div>
+              <div class="form-group">
+                <label class="form-label">选择图片文件</label>
+                <input type="file" accept="image/*" id="product-image-file" style="padding:10px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text);font-family:'Noto Sans SC',sans-serif;font-size:12px;letter-spacing:.1em;outline:none;width:100%;" />
+                <div style="margin-top:12px;">
+                  <img id="product-image-preview" src="" alt="图片预览" style="max-width:100%;max-height:200px;display:none;border:1px solid var(--border);background:var(--panel);padding:4px;object-fit:contain;" />
+                  <div id="product-image-current" style="display:none;margin-top:8px;color:var(--muted);font-size:11px;">
+                    当前图片：<span id="current-image-path"></span>
+                  </div>
+                </div>
+              </div>
+              <div style="color:var(--muted);font-size:12px;margin-top:8px;">提示：选择图片后可以预览，保存商品时图片将自动上传并命名为 {商品ID}.jpg</div>
+            </div>
+            <script>
+              document.getElementById('product-image-file').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const img = document.getElementById('product-image-preview');
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = function(ev) {
+                    img.src = ev.target.result;
+                    img.style.display = '';
+                  };
+                  reader.readAsDataURL(file);
+                } else {
+                  img.src = '';
+                  img.style.display = 'none';
+                }
+              });
+            </script>
+          </div>
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+          <button class="form-btn-ghost" onclick="switchView('products')">取消</button>
+          <button class="form-btn" id="btn-publish-product">发布商品</button>
+        </div>
+</div>
+
+      <!-- ===== USERS VIEW ===== -->
+      <div class="view" id="view-users">
+        <div class="panel">
+
+      <!-- 用户详情弹窗 -->
+      <div id="user-detail-modal" style="display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;">
+        <div style="background:var(--panel);border-radius:10px;box-shadow:0 6px 32px #0006;max-width:420px;width:90vw;padding:32px 28px 20px 28px;position:relative;">
+          <button id="user-detail-close" style="position:absolute;top:10px;right:16px;background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;">×</button>
+          <div id="user-detail-content">
+            <!-- 动态填充 -->
+          </div>
+        </div>
+      </div>
+
+          <div class="panel-header"><span class="panel-title">用户管理</span><span style="font-size:12px;color:var(--muted);">共 10,284 位用户</span></div>
+          <table class="data-table">
+            <thead><tr><th>用户名</th><th>手机号</th><th>注册时间</th><th>会员等级</th><th>累计消费</th><th>积分</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Other views placeholder -->
+      <div class="view" id="view-analytics"><div class="panel"><div class="panel-header"><span class="panel-title">数据分析</span></div><div style="padding:60px;text-align:center;color:var(--muted);font-family:'Noto Serif SC',serif;letter-spacing:.2em;">详细数据分析图表（功能开发中）</div></div></div>
+      <div class="view" id="view-coupons"><div class="panel"><div class="panel-header"><span class="panel-title">优惠券管理</span></div><div style="padding:60px;text-align:center;color:var(--muted);font-family:'Noto Serif SC',serif;letter-spacing:.2em;">创建与管理优惠活动</div></div></div>
+      <div class="view" id="view-reviews">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">评论管理</span>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>用户</th><th>商品名称</th><th>订单号</th><th>评分</th><th>评论内容</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="view" id="view-settings">
+  <div class="panel">
+    <div class="panel-header"><span class="panel-title">系统设置</span></div>
+    <form id="system-settings-form">
+      <div id="system-settings-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;padding:32px 0;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+        <button type="button" class="form-btn" id="system-settings-save">保存设置</button>
+      </div>
+    </form>
+  </div>
+</div>
+      
+
+    </div>
+  </div>
+
+  <script src="admin-functions.js"></script>
+  <script>
+    const titles = {
+      dashboard:'数据总览', analytics:'数据分析', products:'商品列表',
+      'add-product':'添加商品',
+      orders:'订单管理', users:'用户管理',
+     reviews:'评价管理',
+      settings:'系统设置'
+    };
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const el = document.getElementById('view-' + name);
+      if (el) el.classList.add('active');
+
+      document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.sb-link').forEach(l => {
+        if (l.getAttribute('onclick') && l.getAttribute('onclick').includes("'" + name + "'")) {
+          l.classList.add('active');
+        }
+      });
+      document.getElementById('pageTitle').textContent = titles[name] || name;
+      document.getElementById('pageBreadcrumb').textContent = '/ ' + (titles[name] || name);
+
+      // 切换视图时刷新对应数据
+      if (typeof productManager !== 'undefined' && productManager) {
+        if (name === 'products') productManager.loadProducts();
+        if (name === 'orders') productManager.loadOrders();
+        if (name === 'users') productManager.loadUsers();
+        if (name === 'reviews') productManager.loadReviews();
+      }
+
+      if (name === 'settings' && typeof window.loadSystemSettings === 'function') {
+        window.loadSystemSettings();
+      }
+    }
+
+    // Panel tabs click
+    document.querySelectorAll('.ptab').forEach(t => {
+      t.addEventListener('click', () => {
+        t.closest('.panel-tabs').querySelectorAll('.ptab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+      });
+    });
+
+    switchView('dashboard');
+
+    function adminLogout() {
+      // 统一清空所有登录相关 key
+      try { localStorage.removeItem('infinite_user_profile'); } catch (e) {}
+      try { localStorage.removeItem('login_id'); } catch (e) {}
+      try { localStorage.removeItem('role'); } catch (e) {}
+      try { localStorage.setItem('login_id', '0'); } catch (e) {}
+      try { localStorage.removeItem('login_at'); } catch (e) {}
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<database-config>
+    <connection>
+        <driver>com.mysql.cj.jdbc.Driver</driver>
+        <url>jdbc:mysql://localhost:3306/infinite_accessories?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8</url>
+        <username>root</username>
+        <password>1234</password>
+    </connection>
+    
+    <pool-settings>
+        <initial-size>5</initial-size>
+        <max-active>20</max-active>
+        <max-idle>10</max-idle>
+        <min-idle>5</min-idle>
+        <max-wait>30000</max-wait>
+    </pool-settings>
+    
+    <tables>
+        <table name="products">
+            <fields>
+                <field name="id" type="INT" primary="true" auto-increment="true"/>
+                <field name="name" type="VARCHAR(255)" not-null="true"/>
+                <field name="style" type="VARCHAR(100)" not-null="true"/>
+                <field name="category" type="VARCHAR(100)" not-null="true"/>
+                <field name="price" type="DECIMAL(10,2)" not-null="true"/>
+                <field name="original_price" type="DECIMAL(10,2)"/>
+                <field name="stock" type="INT" default="0"/>
+                <field name="sales" type="INT" default="0"/>
+                <field name="description" type="TEXT"/>
+                <field name="image_url" type="VARCHAR(500)"/>
+                <field name="sizes" type="VARCHAR(100)"/>
+                <field name="colors" type="VARCHAR(100)"/>
+                <field name="brand" type="VARCHAR(100)"/>
+                <field name="status" type="VARCHAR(20)" default="active"/>
+                <field name="tags" type="VARCHAR(255)"/>
+                <field name="seo_keywords" type="VARCHAR(255)"/>
+                <field name="seo_description" type="VARCHAR(500)"/>
+                <field name="created_at" type="TIMESTAMP" default="CURRENT_TIMESTAMP"/>
+                <field name="updated_at" type="TIMESTAMP" default="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            </fields>
+        </table>
+        
+        <table name="categories">
+            <fields>
+                <field name="id" type="INT" primary="true" auto-increment="true"/>
+                <field name="name" type="VARCHAR(100)" not-null="true"/>
+                <field name="parent_id" type="INT" default="0"/>
+                <field name="sort_order" type="INT" default="0"/>
+                <field name="status" type="VARCHAR(20)" default="active"/>
+                <field name="created_at" type="TIMESTAMP" default="CURRENT_TIMESTAMP"/>
+            </fields>
+        </table>
+        
+        <table name="orders">
+            <fields>
+                <field name="id" type="INT" primary="true" auto-increment="true"/>
+                <field name="order_number" type="VARCHAR(50)" unique="true" not-null="true"/>
+                <field name="user_id" type="INT" not-null="true"/>
+                <field name="username" type="VARCHAR(100)" not-null="true"/>
+                <field name="product_info" type="TEXT"/>
+                <field name="total_amount" type="DECIMAL(10,2)" not-null="true"/>
+                <field name="payment_method" type="VARCHAR(50)"/>
+                <field name="status" type="VARCHAR(20)" default="pending"/>
+                <field name="created_at" type="TIMESTAMP" default="CURRENT_TIMESTAMP"/>
+                <field name="updated_at" type="TIMESTAMP" default="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            </fields>
+        </table>
+        
+        <table name="users">
+            <fields>
+                <field name="id" type="INT" primary="true" auto-increment="true"/>
+                <field name="username" type="VARCHAR(100)" unique="true" not-null="true"/>
+                <field name="phone" type="VARCHAR(20)"/>
+                <field name="email" type="VARCHAR(255)"/>
+                <field name="member_level" type="VARCHAR(20)" default="Bronze"/>
+                <field name="total_spent" type="DECIMAL(10,2)" default="0.00"/>
+                <field name="points" type="INT" default="0"/>
+                <field name="status" type="VARCHAR(20)" default="active"/>
+                <field name="created_at" type="TIMESTAMP" default="CURRENT_TIMESTAMP"/>
+            </fields>
+        </table>
+    </tables>
+</database-config>
